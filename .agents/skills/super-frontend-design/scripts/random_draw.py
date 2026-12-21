@@ -29,6 +29,13 @@ import os
 import sys
 from datetime import datetime, timezone
 
+# 输出编码钉死 UTF-8：管道/被 subprocess 调用时 Windows 默认走 locale（GBK），
+# 中文输出会让按 UTF-8 读的调用方（test_random_draw / CI）解码崩溃。
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 
 def draw(candidates):
     """从等概率候选中等概率抽取一个。

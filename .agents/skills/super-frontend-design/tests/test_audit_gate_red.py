@@ -111,6 +111,21 @@ CASES = [
               '"skill": "super-frontend-design",\n  "version": "0.0.0",', 1)),
          encoding="utf-8"),
      "version-field"),
+    ("pass-data-sample-field-removed",
+     lambda d: (d / "templates/pass-data.example.yaml").write_text(
+         (d / "templates/pass-data.example.yaml").read_text(encoding="utf-8")
+         .replace("selected-direction: A", "selected-direction-x: A", 1),
+         encoding="utf-8"),
+     "pass-data-sample"),
+    ("evals-runner-script-deleted",
+     lambda d: (d / "scripts/run_evals.py").unlink(),
+     "evals-runner"),
+    ("evals-routing-rotten",
+     lambda d: (d / "evals/evals.json").write_text(
+         (d / "evals/evals.json").read_text(encoding="utf-8")
+         .replace('"subcommand": "research"', '"subcommand": "no-such-cmd"', 1),
+         encoding="utf-8"),
+     "evals-runner"),
     ("phase2-divergence-removed",
      lambda d: (d / "subskills/creative/SKILL.md").write_text(
          (d / "subskills/creative/SKILL.md").read_text(encoding="utf-8")
@@ -232,10 +247,20 @@ CASES = [
 ]
 
 
+def _rmtree_robust(path):
+    """rmtree 容错：只读文件（git 对象类）先改可写再删。"""
+    def _fix(func, p, _exc):
+        import stat
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    shutil.rmtree(path, onerror=_fix)
+
+
 def fresh_copy():
     if SCRATCH.exists():
-        shutil.rmtree(SCRATCH)
-    shutil.copytree(SKILL, SCRATCH)
+        _rmtree_robust(SCRATCH)
+    # .git 不参与审计，且其只读对象在 Windows 上会卡 copytree/rmtree
+    shutil.copytree(SKILL, SCRATCH, ignore=shutil.ignore_patterns(".git"))
 
 
 def main():
@@ -264,7 +289,7 @@ def main():
         if not (r.returncode == 1 and hit):
             failures.append(name)
     if SCRATCH.exists():
-        shutil.rmtree(SCRATCH)
+        _rmtree_robust(SCRATCH)
     print("-" * 56)
     print("RESULT: FAIL %s" % failures if failures else "RESULT: PASS all mutations detected")
     return 1 if failures else 0

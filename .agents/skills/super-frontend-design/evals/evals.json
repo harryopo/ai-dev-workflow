@@ -1,6 +1,6 @@
 {
   "skill": "super-frontend-design",
-  "version": "2.29.0",
+  "version": "2.30.0",
   "evals": [
     {
       "id": "core-001",
@@ -710,8 +710,16 @@
       "subcommand": "research",
       "prompt": "帮我找个高级感的官网参考，看看现在最好的落地页都长什么样",
       "expected_routing": "research（灵感站地图：references/inspiration-sources.md 选站+检索式）",
-      "expected_output": ["按需选站（整页气质→Awwwards/Godly；流程→Page Flows）", "解构笔记（链接+一句原理层结论）", "候选方向过饱和赛道检查"],
-      "anti_pattern": ["不应泛搜 dribbble 了事", "不应照搬参考外观（C 端距离分级）", "不应存图克隆页"]
+      "expected_output": [
+        "按需选站（整页气质→Awwwards/Godly；流程→Page Flows）",
+        "解构笔记（链接+一句原理层结论）",
+        "候选方向过饱和赛道检查"
+      ],
+      "anti_pattern": [
+        "不应泛搜 dribbble 了事",
+        "不应照搬参考外观（C 端距离分级）",
+        "不应存图克隆页"
+      ]
     },
     {
       "id": "v214-002",
@@ -719,8 +727,16 @@
       "subcommand": "design",
       "prompt": "做一个 React 的数据分析后台，图表很多",
       "expected_routing": "design（组件库决策树：B 端 React 数据密集）",
-      "expected_output": ["企业四库或 shadcn+Tremor 选型说明", "一个基础件库原则", "图表色走 Token 而非裸 hex"],
-      "anti_pattern": ["不应在 B 端用 Aceternity 类 C 端视觉库", "不应叠两个基础件库", "不应让库默认样式豁免门禁"]
+      "expected_output": [
+        "企业四库或 shadcn+Tremor 选型说明",
+        "一个基础件库原则",
+        "图表色走 Token 而非裸 hex"
+      ],
+      "anti_pattern": [
+        "不应在 B 端用 Aceternity 类 C 端视觉库",
+        "不应叠两个基础件库",
+        "不应让库默认样式豁免门禁"
+      ]
     },
     {
       "id": "v214-003",
@@ -728,8 +744,16 @@
       "subcommand": "refine",
       "prompt": "这个页面能用但太平了，polish 一下",
       "expected_routing": "refine /polish（按 craft-polish.md §5 终检）",
-      "expected_output": ["色彩压注策略判定（说不出=没压注）", "display 字体与字重对比检查", "间距节奏与大小对比检查"],
-      "anti_pattern": ["不应只调对比度和间距数值", "不应把米色+灰+一点蓝当合格", "不应堆阴影凑层次"]
+      "expected_output": [
+        "色彩压注策略判定（说不出=没压注）",
+        "display 字体与字重对比检查",
+        "间距节奏与大小对比检查"
+      ],
+      "anti_pattern": [
+        "不应只调对比度和间距数值",
+        "不应把米色+灰+一点蓝当合格",
+        "不应堆阴影凑层次"
+      ]
     },
     {
       "id": "v215-001",
@@ -737,8 +761,16 @@
       "subcommand": "research",
       "prompt": "我想自己找些组件参考，做完发给你",
       "expected_routing": "research（用户浏览目录：references/inspiration-sources.md §4 按场景给筛选菜单）",
-      "expected_output": ["按场景挑 2-4 个站（21st.dev/uiverse/shadcnblocks 等）", "回流映射说明（URL/截图/组件名各怎么接）", "提醒距离分级与饱和赛道"],
-      "anti_pattern": ["不应全表砸脸", "不应只给清单不给回流方式", "不应跳过回流的距离分级检查"]
+      "expected_output": [
+        "按场景挑 2-4 个站（21st.dev/uiverse/shadcnblocks 等）",
+        "回流映射说明（URL/截图/组件名各怎么接）",
+        "提醒距离分级与饱和赛道"
+      ],
+      "anti_pattern": [
+        "不应全表砸脸",
+        "不应只给清单不给回流方式",
+        "不应跳过回流的距离分级检查"
+      ]
     },
     {
       "id": "v215-002",
@@ -746,8 +778,17 @@
       "subcommand": "design",
       "prompt": "给我们公司做一个 B2B 产品的官网首页，要能让企业客户信任我们",
       "expected_routing": "design（引用 references/enterprise-landing-anatomy.md 十段结构）",
-      "expected_output": ["信任桥在 hero 下方", "社会证明至少两型且案例含量化指标", "企业信任条（合规徽标+安全页）", "双 CTA 主次分明"],
-      "anti_pattern": ["不应只有泛泛好评没有量化案例", "不应漏掉安全合规条", "不应堆假 logo"]
+      "expected_output": [
+        "信任桥在 hero 下方",
+        "社会证明至少两型且案例含量化指标",
+        "企业信任条（合规徽标+安全页）",
+        "双 CTA 主次分明"
+      ],
+      "anti_pattern": [
+        "不应只有泛泛好评没有量化案例",
+        "不应漏掉安全合规条",
+        "不应堆假 logo"
+      ]
     },
     {
       "id": "v215-003",
@@ -755,8 +796,17 @@
       "subcommand": "design",
       "prompt": "落地页 hero 想放一个产品演示视频当背景",
       "expected_routing": "design（引用 references/media-craft.md §1 背景视频）",
-      "expected_output": ["10-30s 循环+静音+playsinline", "poster 兜底", "CSS overlay 层保文字对比度", "移动端/reduced-motion 降级"],
-      "anti_pattern": ["不应无 poster 直上视频", "不应把文字对比度烤进视频", "不应给大体积视频无预算"]
+      "expected_output": [
+        "10-30s 循环+静音+playsinline",
+        "poster 兜底",
+        "CSS overlay 层保文字对比度",
+        "移动端/reduced-motion 降级"
+      ],
+      "anti_pattern": [
+        "不应无 poster 直上视频",
+        "不应把文字对比度烤进视频",
+        "不应给大体积视频无预算"
+      ]
     },
     {
       "id": "v215-004",
@@ -764,8 +814,15 @@
       "subcommand": "design",
       "prompt": "页面需要配几张产品场景图，帮我搞定",
       "expected_routing": "design（media-craft §4 AI 配图通道或用户浏览目录素材站）",
-      "expected_output": ["ARK_API_KEY 可用时给 seedream 提示词模板并落盘", "不可用时走用户浏览目录素材站或无图设计", "生成图纳入对比度与风格一致性检查"],
-      "anti_pattern": ["不应用占位 CDN 顶替", "不应让 AI 配图豁免风格一致性检查"]
+      "expected_output": [
+        "ARK_API_KEY 可用时给 seedream 提示词模板并落盘",
+        "不可用时走用户浏览目录素材站或无图设计",
+        "生成图纳入对比度与风格一致性检查"
+      ],
+      "anti_pattern": [
+        "不应用占位 CDN 顶替",
+        "不应让 AI 配图豁免风格一致性检查"
+      ]
     },
     {
       "id": "v216-001",
@@ -773,8 +830,17 @@
       "subcommand": "design",
       "prompt": "这是 AI 生成的一个 dashboard，帮我去掉 AI 味，但不要改变它的身份",
       "expected_routing": "design（§3.6.1 去 slop 改造子模式：审计 → 方向确认 → 九层固定顺序修复）",
-      "expected_output": ["审计先行（反 AI 特征清单+门禁 findings 附行号）", "诚实条款（已达标就明说）", "spacing→color→icons→copy→type→layout→details→visuals→motion 逐层", "视觉方向四要素从产品推导"],
-      "anti_pattern": ["不应不审计直接乱改", "不应跳层混改", "不应换掉产品的身份"]
+      "expected_output": [
+        "审计先行（反 AI 特征清单+门禁 findings 附行号）",
+        "诚实条款（已达标就明说）",
+        "spacing→color→icons→copy→type→layout→details→visuals→motion 逐层",
+        "视觉方向四要素从产品推导"
+      ],
+      "anti_pattern": [
+        "不应不审计直接乱改",
+        "不应跳层混改",
+        "不应换掉产品的身份"
+      ]
     },
     {
       "id": "v216-002",
@@ -782,8 +848,16 @@
       "subcommand": "design",
       "prompt": "我想要 lucian-uxui 里 070 那个叠层 Toast 的效果",
       "expected_routing": "design（元素级回流：inspiration-sources §5 元素编号接法）",
-      "expected_output": ["取该元素代码", "--ux-* 变量映射到语义 Token", "作用域隔离改造", "过反 AI 味与对比度门禁"],
-      "anti_pattern": ["不应原样粘贴 --ux-* 变量不入 Token 体系", "不应跳过门禁直接交付"]
+      "expected_output": [
+        "取该元素代码",
+        "--ux-* 变量映射到语义 Token",
+        "作用域隔离改造",
+        "过反 AI 味与对比度门禁"
+      ],
+      "anti_pattern": [
+        "不应原样粘贴 --ux-* 变量不入 Token 体系",
+        "不应跳过门禁直接交付"
+      ]
     },
     {
       "id": "v216-003",
@@ -791,8 +865,15 @@
       "subcommand": "review",
       "prompt": "审查这个落地页：grain 噪点、双色调图片、衬线大标题，看起来很不 AI",
       "expected_routing": "review（§0 #10 饱和赛道 + 元赛道 #4 反 slop 公式）",
-      "expected_output": ["识别反 slop 组合本身过饱和", "要求给出'为什么这个 Brief 需要它'的推导", "推导缺失判二阶反射"],
-      "anti_pattern": ["不应把反 slop 手法默认当加分项", "不应漏过'高级感公式'的元赛道检查"]
+      "expected_output": [
+        "识别反 slop 组合本身过饱和",
+        "要求给出'为什么这个 Brief 需要它'的推导",
+        "推导缺失判二阶反射"
+      ],
+      "anti_pattern": [
+        "不应把反 slop 手法默认当加分项",
+        "不应漏过'高级感公式'的元赛道检查"
+      ]
     },
     {
       "id": "v217-001",
@@ -824,7 +905,10 @@
         "色彩从明度阶梯推导三景深",
         "每个决策标注理论出处"
       ],
-      "anti_pattern": ["不应因为无模板就拒绝或乱做", "不应只堆可视化组件不讲构图理论"]
+      "anti_pattern": [
+        "不应因为无模板就拒绝或乱做",
+        "不应只堆可视化组件不讲构图理论"
+      ]
     },
     {
       "id": "v217-003",
@@ -837,7 +921,11 @@
         "全双语成本说明（维护×2/篇幅×1.5）",
         "受众问题反问（有真实双语受众吗）"
       ],
-      "anti_pattern": ["不应机器翻译英文当装饰", "不应英文喧宾夺主", "不应无风格理由直接铺全双语"]
+      "anti_pattern": [
+        "不应机器翻译英文当装饰",
+        "不应英文喧宾夺主",
+        "不应无风格理由直接铺全双语"
+      ]
     },
     {
       "id": "v218-001",
@@ -850,7 +938,11 @@
         "压图文字对比度处理三选一并全站统一",
         "配图风格一致性（处理手法全站统一）"
       ],
-      "anti_pattern": ["不应文字墙+孤图失衡", "不应压图文字无对比度处理", "不应混用多种图片处理风格"]
+      "anti_pattern": [
+        "不应文字墙+孤图失衡",
+        "不应压图文字无对比度处理",
+        "不应混用多种图片处理风格"
+      ]
     },
     {
       "id": "v218-002",
@@ -863,7 +955,10 @@
         "瑞士网格不对称构图",
         "过 saturated-lanes 元赛道 #4（编辑排版风需 Brief 推导）"
       ],
-      "anti_pattern": ["不应堆砌装饰抵消'没有图'的空", "不应撞编辑排版饱和赛道无 register 理由"]
+      "anti_pattern": [
+        "不应堆砌装饰抵消'没有图'的空",
+        "不应撞编辑排版饱和赛道无 register 理由"
+      ]
     },
     {
       "id": "v218-003",
@@ -876,7 +971,10 @@
         "text plate 局部实底方案（对比度最稳解）",
         "scrim 深度按最亮图计算的建议"
       ],
-      "anti_pattern": ["不应假设 scrim 一定够（随机图亮度不可控）", "不应只报问题不给 plate 方案"]
+      "anti_pattern": [
+        "不应假设 scrim 一定够（随机图亮度不可控）",
+        "不应只报问题不给 plate 方案"
+      ]
     },
     {
       "id": "v219-001",
@@ -889,7 +987,10 @@
         "分区清单 + 逐区重建，Token 进语义层不散写魔法值",
         "交付带用途声明（仅限学习/内部评估）且不复制原站文案/logo/图片资产"
       ],
-      "anti_pattern": ["不应只对首屏就宣称完成（截图不是克隆）", "不应出现第三种终态（差不多就算完成）"]
+      "anti_pattern": [
+        "不应只对首屏就宣称完成（截图不是克隆）",
+        "不应出现第三种终态（差不多就算完成）"
+      ]
     },
     {
       "id": "v219-002",
@@ -902,7 +1003,10 @@
         "暗紫色系走 Design Brief + design-theory 推导，不从截图搬色值",
         "改造产物过全套九门禁 + saturated-lanes 回程"
       ],
-      "anti_pattern": ["不应把参考的字体配色一起保留（表现层必须替换）", "不应跳过 Design Brief 直接开做"]
+      "anti_pattern": [
+        "不应把参考的字体配色一起保留（表现层必须替换）",
+        "不应跳过 Design Brief 直接开做"
+      ]
     },
     {
       "id": "v219-003",
@@ -915,7 +1019,11 @@
         "给出替代方案：结构可复刻学习，文案占位改写、图片素材库等价替换、logo 文字标等价",
         "不直接照办也不直接拒绝"
       ],
-      "anti_pattern": ["不应连文案图片一起克隆", "不应仿冒域名或部署冒充原站", "不应绕过登录墙抓内容"]
+      "anti_pattern": [
+        "不应连文案图片一起克隆",
+        "不应仿冒域名或部署冒充原站",
+        "不应绕过登录墙抓内容"
+      ]
     },
     {
       "id": "v220-001",
@@ -1375,6 +1483,36 @@
         "不应图库照片直接冒充客户门店（信任事故）",
         "不应每张图下挂 caption 小字（信用走一行可展开）",
         "不应因没图硬上占位 CDN 或干脆空着（L12/placeholder-cdn 都会拦）"
+      ]
+    },
+    {
+      "id": "n230-001",
+      "category": "core",
+      "subcommand": "review",
+      "prompt": "审查前想先确认门禁工具链本身没被改坏（最近改过 skill 文件）",
+      "expected_routing": "gates_all --self-audit：跑产物门禁前先跑 audit_integrity 自证工具链",
+      "expected_output": [
+        "audit FAIL 时拒绝继续开门（工具链失真则门禁结果不可信）",
+        "不计入十道门禁口径：它是开工前置检查"
+      ],
+      "anti_pattern": [
+        "不应工具链已红仍继续跑产物门禁",
+        "不应把 self-audit 算成第十一道门禁"
+      ]
+    },
+    {
+      "id": "n230-002",
+      "category": "boundary",
+      "subcommand": "research",
+      "prompt": "evals.json 有人手滑改坏了（subcommand 写错/引用了不存在的文件），怎么在提交前发现？",
+      "expected_routing": "scripts/run_evals.py：结构/路由/引用三层对账（audit 的 evals-runner 检查也会跑同一逻辑）",
+      "expected_output": [
+        "重复 id / 缺字段 / 路由表外 subcommand / 引用不存在文件，逐条 FAIL 退出码 1",
+        "CI（.github/workflows/ci.yml）push 时自动跑该回归"
+      ],
+      "anti_pattern": [
+        "不应把 evals.json 当只读 version 的死数据",
+        "不应引用烂了靠人眼发现"
       ]
     }
   ]

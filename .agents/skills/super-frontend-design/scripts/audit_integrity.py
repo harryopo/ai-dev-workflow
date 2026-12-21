@@ -1004,6 +1004,82 @@ def check_phase5_wiring(root, f):
         f.ok("phase5-wiring", "Phase 5 状态契约接线完整（定义 / 落地 / 审查）")
 
 
+def check_pass_data_sample(root, f):
+    """契约字段链的实例样本对账（v2.30 工程化断点修复）。
+
+    SKILL.md §7.2 的 pass-to-next 模板此前只有占位符、仓库内零实例——字段链
+    断了没人发现。templates/pass-data.example.yaml 是全字段实例样本；本检查
+    对账模板与样本的**一级键双向一致**：
+      - 模板有而样本没有 → 字段链断了一环（下游消费不到）
+      - 样本有而模板没有 → 样本与契约漂移（读模板的人不知道该字段）
+    """
+    sample_path = root / "templates" / "pass-data.example.yaml"
+    if not sample_path.exists():
+        f.fail("pass-data-sample", "templates/pass-data.example.yaml 不存在（契约字段链零实例）")
+        return
+    text = read(sample_path)
+    m = re.search(r"---pass-to-next---\n(.*?)\n---end-pass---", text, re.S)
+    if not m:
+        f.fail("pass-data-sample", "样本缺 ---pass-to-next---/---end-pass--- 围栏")
+        return
+
+    def top_keys(block):
+        keys = set()
+        for line in block.splitlines():
+            km = re.match(r"^([A-Za-z][A-Za-z0-9_-]*):", line)
+            if km:
+                keys.add(km.group(1))
+        return keys
+
+    skill_text = read(root / "SKILL.md")
+    sm = re.search(r"---pass-to-next---\n(.*?)\n---end-pass---", skill_text, re.S)
+    if not sm:
+        f.fail("pass-data-sample", "SKILL.md §7.2 找不到 pass-to-next 模板块")
+        return
+    t_keys, s_keys = top_keys(sm.group(1)), top_keys(m.group(1))
+    problems = []
+    for k in sorted(t_keys - s_keys):
+        problems.append("样本缺字段 %s（字段链断环）" % k)
+    for k in sorted(s_keys - t_keys):
+        problems.append("样本多出字段 %s（与模板漂移）" % k)
+    if problems:
+        for p in problems:
+            f.fail("pass-data-sample", p)
+    else:
+        f.ok("pass-data-sample",
+             "pass-data 样本与模板一级键双向一致（%d 字段）" % len(t_keys))
+
+
+def check_evals_runner(root, f):
+    """评测集回归接线（v2.30）：run_evals.py 存在且其三层校验当前全绿。
+
+    evals.json 曾是只被读 version 的死数据。现在 run_evals.py 做结构/路由/引用
+    三层对账；本检查跑一遍其核心逻辑（import 而非 subprocess，拿同一份实现），
+    保证腐烂在 audit 里就会被抓——不依赖有人记得单独跑 runner。
+    """
+    runner = root / "scripts" / "run_evals.py"
+    if not runner.exists():
+        f.fail("evals-runner", "scripts/run_evals.py 不存在（评测集无回归入口）")
+        return
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_evals_mod", runner)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+        mod.SKILL = root  # 指向被审目录
+        code = mod.main(["--quiet"])
+    except Exception as e:  # noqa: BLE001 —— 模块加载失败本身就是要报的 finding
+        f.fail("evals-runner", "run_evals.py 加载/执行异常：%s" % e)
+        return
+    if code != 0:
+        f.fail("evals-runner",
+               "run_evals 三层校验当前非绿（结构/路由/引用有 FAIL，跑 "
+               "scripts/run_evals.py 看明细）")
+    else:
+        evs = json.loads(read(root / "evals" / "evals.json")).get("evals", [])
+        f.ok("evals-runner", "run_evals 三层校验全绿（%d 条用例）" % len(evs))
+
+
 def main(argv=None):
     known = ("--skill-dir", "--json")
     for arg in argv or sys.argv[1:]:
@@ -1027,8 +1103,9 @@ def main(argv=None):
                check_index_numbers, check_index_completeness, check_fences,
                check_frontmatter, check_round_consistency, check_policy_consistency,
                check_gate_inventory, check_layer_sum, check_tools,
-               check_version_fields, check_phase2_wiring, check_phase3_wiring,
-               check_phase4_wiring, check_phase5_wiring):
+                check_version_fields, check_phase2_wiring, check_phase3_wiring,
+                check_phase4_wiring, check_phase5_wiring,
+                check_pass_data_sample, check_evals_runner):
         fn(root, f)
 
     if ns.json:

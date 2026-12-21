@@ -2,6 +2,21 @@
 
 > 开发态档案（发布包不含）。格式：动机 → 改动 → 验证。新版在前。
 
+## v2.30.0（2026-12-21）工程化断点修复——评测集回归 + 契约样本 + 编排自检 + CI
+
+**动机**：交接文档 §9.5 登记的五个工程化断点：89 条 evals 是"只被读 version"的死数据（无 runner）、audit_integrity 不在 gates_all 编排（工具链失真时门禁结果不可信）、pass-data.yaml 契约字段链仓库内零实例（文档说一套没有防烂参照）、无 CI（全仓无 .github）、visual_diff 在编排器里硬跳过。用户拍板 v2.30 主题 = 工程化断点修复（dogfood 留待后续，近红外灯素材已登记）。
+
+**改动**：
+- **① evals 回归**：新增 `scripts/run_evals.py`——evals.json 三层对账（结构：id 唯一/六字段齐；路由：subcommand 动态解析 SKILL.md §2 路由表对账，路由改名这里会红；引用：用例文本提到的 references、scripts、rules 三类目录下的文件必须真实存在）+ 类别/子命令分布统计；audit 新增 `check_evals_runner`（import 同一实现内跑，不依赖有人记得单独跑 runner）
+- **② 编排自检**：`gates_all.py --self-audit`——跑产物门禁前先跑 audit_integrity 自证工具链（PRE 段，FAIL 则拒绝开门并声明"门禁结果不可信"）；不计入十道门禁口径（开工前置检查 ≠ 产物检查）
+- **③ 契约样本**：新增 `templates/pass-data.example.yaml`——pass-to-next 全字段实例样本（近红外理疗灯示例场景）；audit 新增 `check_pass_data_sample`（模板↔样本一级键双向对账：字段链断环/样本漂移都会被抓）
+- **④ CI**：新增 `.github/workflows/ci.yml`（开发位持有，随镜像同步发布仓）——push/PR 自动跑 audit + run_evals + 8 套纯 Python 契约测试 + mutation 红队；需 Playwright/node/Pillow 的不进 CI
+- **⑤ visual_diff 参数化**：`gates_all.py --reference <图>` 真跑（目录→index.html 解析与 render 类门禁同规则）；无参考图保持提示不比对，不再硬跳过成谜团
+- 测试：新增 `tests/test_run_evals.py`（6 用例：干净仓库过/缺字段/重复 id/路由外 subcommand/引用烂/evals 缺失=2）；mutation 红队新增 3 样本（样本字段改坏/runner 删除/路由腐烂必被 audit 检出）
+- evals 新增 n230-001/002（self-audit 行为契约、run_evals 使用场景）→ 91 条；正文版本标注清理（finish gate 条目的 v2.29 字样）；§7.2 挂样本参照
+
+**验证**：audit **44 checks** 全过（42+2 新 check）；run_evals 91 条三层全绿；test_run_evals 6/6；mutation 红队全检出（含 3 新样本）；gates_all --self-audit 烟测（audit PASS → 开门正常）；--reference 烟测路径走通。孤儿检查当场抓住未挂索引的 run_evals.py（机制自身验证）。
+
 ## v2.29.0（2026-12-13）信付认内容 + 完工闸 + 生意分诊（开源四源吸收）
 
 **动机**：用户部署后要求"搜最新开源项目再借鉴"。全领域调研四大发现：Leonxlnx/taste-skill（128.8k★ MIT，82 万安装）、VoltAgent/awesome-design-md（139.9k★ MIT，134 品牌 DESIGN.md）、google-labs-code/stitch-skills（18k★ Google 官方，v2.28 已吸收大半）、Ponytail（210k★，53 行复用阶梯，1686 会话实测证据）。对账后用户拍板：A1+A2 深接入、B 组六项全做、C 轻通道、remotion 不引。

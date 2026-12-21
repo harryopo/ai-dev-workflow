@@ -1,0 +1,60 @@
+# pass-data.example.yaml — 阶段间传递数据块的实例样本
+#
+# 用途（v2.30 工程化断点修复）：SKILL.md §7.2 的 pass-to-next 字段链此前只有占位符
+# 模板、仓库内零实例——契约字段链"文档说一套"缺一个防烂参照。本文件 = 全字段
+# 真实感示例；scripts/audit_integrity.py 校验本样本的字段覆盖（字段链断了会被抓）。
+#
+# 场景示例：近红外理疗灯产品落地页（Persuade 场景 / business-kind=product）
+# 注意：这是**示例值**，不是任何真实项目的数据；真实项目的 pass-data 由
+# research 阶段实际产出，写在 output/pass-data.yaml，不要照抄本文件。
+
+---pass-to-next---
+brand-personality: 权威专家          # research AI 推导段（11 项审美维度之一）
+mood-board: [临床白, 医疗精密, 暖光疗愈]
+mood-board-derivation: 低饱和冷色相（类似色）+ 一个暖光强调 / 高字重无衬线 / 平面 + 细边线 / 短促无回弹
+anti-references: [平价消费电子促销页, 蓝紫渐变 SaaS 模板]
+reference-distance: 原理解构          # Persuade 场景默认档；Operate 结构借鉴
+design-taboos: [蓝紫渐变, emoji 功能图标, 假指标]
+visitor-intent: Persuade
+business-kind: product               # 生意六类：实体消费品 → WebGL 配额 0，摄影+字体打主力
+direction-candidates:                # research 第 3 轮产出 2-3 张；此处示例 2 张
+  - id: A
+    movement: 临床极简（瑞士网格 + 医疗器械语汇）
+    color-strategy: 临床白底 + 深石墨黑 + 唯一暖光橙 #E8853D（波长叙事色）
+    typography: 权威紧凑 / display: 高字重无衬线 + 正文: 同族轻一档
+    layout: 左叙事右参数的 Split Studio
+    material: 平面 + 1px 细线（医疗仪器感）
+    motion: 短促、无回弹（clinical-precise）
+    key-tokens: { --font-display: '同族高字重', --accent: '#E8853D' }
+    trade-off: 换专业信任 / 牺牲亲和力
+  - id: B
+    movement: 实验室报告（数据密集 + 网格）
+    color-strategy: 冷灰底 + 双色强调（暖橙 + 石墨蓝）
+    typography: 数据驱动 / display: 窄字距 + mono 参数
+    layout: Stat-Led（巨型波长数字为主焦）
+    material: 表格化 1px 分隔线
+    motion: 数值步进计数
+    key-tokens: { --font-mono: '等宽（参数与波长数字）', --accent: '#2F4D6E' }
+    trade-off: 换硬核可信 / 牺牲易读门槛
+selected-direction: A                # 用户选定；缺此项 design 必须停止退回 research
+interaction-complexity: basic         # 页面清单：含表单/CTA 的展示页 → error,success 必须声明
+signature:                           # 签名契约（反模板唯一肯定式检查）
+  identifier: 830nm 波长数字以 mono 巨字独立成版式单元
+  expression: hero 副标下一条波长参数带（非卡片、非普通文案）
+  anchor: hero 区右侧参数带
+macrostructure: 编号·Split Studio
+composition:                         # 构图契约六要素（Step 1.6 逐项落地）
+  heading-anchor: 各模块内左锚（非居中）
+  body-columns: 左叙事 8 栏 / 右参数 4 栏
+  divider: 1px 细线（垂直分隔双区）
+  imagery: 产品实拍 + 波长光效光池（§2.5 去底三选一）
+  entrance: 滚动揭示（无弹跳）
+  focus-hierarchy: 1                 # 唯一主焦点 = 产品+波长数字
+states: error, success               # basic 档派生表：必须这两态且有实现证据
+visual-thesis:                       # creative 深化选定方向的视觉论文
+  color-direction: 临床白 + 暖光橙唯一强调，全页强调色 ≤2 处/屏
+  typography-direction: 同族两档字重，参数走 mono
+  layout-direction: Split Studio，65ch 版心
+  material-direction: 平面 + 1px 线，无阴影无圆角卡片
+  motion-direction: 短促 200ms 无回弹，reduced-motion 全静态
+---end-pass---

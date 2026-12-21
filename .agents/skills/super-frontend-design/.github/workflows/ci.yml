@@ -1,0 +1,35 @@
+name: gates
+
+# 契约测试 + 完整性审查 + 评测集回归。
+# 三类检查不进 CI：需 Playwright 的（render_probe/layout --render/visual_diff）、
+# 需 node 的（structure_lint）、需 Pillow 的（visual_diff）——本仓不做环境预装，
+# 它们的测试脚本自身会输出 SKIP 语义，这里直接不列入。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: audit_integrity
+        run: python scripts/audit_integrity.py --skill-dir .
+      - name: run_evals
+        run: python scripts/run_evals.py
+      - name: contract tests
+        run: |
+          set -e
+          for t in test_run_evals test_finish_gate test_slop_scan test_composition_check \
+                   test_state_check test_signature_check test_token_lint test_random_draw; do
+            echo "== $t =="
+            python tests/$t.py
+          done
+      - name: mutation red team
+        run: python tests/test_audit_gate_red.py
