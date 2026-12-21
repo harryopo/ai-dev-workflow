@@ -1,0 +1,103 @@
+# ============================================================
+# 仓库结构约定（2026-12-09 重构）
+#   .agents/skills/super-frontend-design/  唯一入库的开发副本（白名单在文件末尾）
+#   projects/                              在研项目（memory 插件等）
+#   docs/                                  知识载体：交接、决策、复盘、报告（入库）
+#   local/                                 本机运行产物：快照/缓存/临时/研究素材（不入库）
+#   workbench/                             一次性任务的工作区（默认不入库，需留档时 git add -f）
+#   releases/                              对外发布副本，各自独立仓库与 remote（不入库）
+# ============================================================
+
+# ---------- 1 通用 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+.cache/
+*.cache
+.idea/
+.vscode/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+*.tmp
+*.bak
+*-temp.md
+
+# ---------- 2 规范与工具运行时 ----------
+output/
+.mimosa/
+.qoder/
+.zcode/
+.zcodeignore
+.scratch/
+.sfd-tools/
+.sfd-probe/
+.mcp.json
+skills-lock.json
+.memory/
+.learnings/
+/memory/
+
+# ---------- 3 本机运行产物（local/ 一揽子入库外） ----------
+/local/
+# 历史遗留路径：若旧目录重新出现也不入库
+.research/
+.trash/
+.temp_*
+.sfd-dogfood/
+.releases/
+
+# ---------- 4 一次性任务与对外发布副本 ----------
+/workbench/*
+/releases/
+# 归档区的说明文件要入库（目录排除 + 逐层放行，git 不支持直接放行被排除目录里的文件）
+!/workbench/legacy-root/
+/workbench/legacy-root/*
+!/workbench/legacy-root/README.md
+
+# ---------- 5 不入库的目录与项目 ----------
+archive/
+/.agents/
+.trae/
+.claude/
+skills/
+research/
+projects/book-methodology-skills/
+projects/site-cloner/
+projects/skill-dev/
+projects/skill-review/
+projects/super-frontend-design/
+projects/token-optimizer/
+projects/windows-desktop-dev/
+projects/测评/
+projects/待优化skill/
+projects/节省token_skill/
+harryopo.github.io/
+agents-md-spec/
+anthropics-skills/
+antigravity-awesome-skills/
+claude-task-master/
+everything-claude-code/
+spec-kit/
+20.205.243.166
+npm
+
+# ---------- 6 局部排除 ----------
+/.workbuddy/
+/docs/.mimosa/
+流程架构图/开源项目/
+流程架构图/diagrams/**/*.log
+流程架构图/diagrams/**/*.err
+流程架构图/diagrams/**/validation.json
+
+# ---------- 7 白名单：super-frontend-design 开发副本（必须放最后） ----------
+# 逐层放行：.agents 下只放出 skills/，skills/ 下只放出这一个 skill，字体资源不入库
+!.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/super-frontend-design/
+.agents/skills/super-frontend-design/canvas-fonts/
+# 上面的 research/ 会连带排除 subskills/research，这里单独放回
+!.agents/skills/super-frontend-design/subskills/research/

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 全面审查报告 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a; --bad:#8a2f1d;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+    font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:56px 0 28px;margin-bottom:40px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:38px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:24px;margin:52px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:16.5px;margin:28px 0 6px}
+  h3 .no{font-family:var(--font-mono);color:var(--accent);margin-right:8px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:70ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-bad{color:var(--bad)} .t-warn{color:var(--warn)} .t-ok{color:var(--ok)} .t-muted{color:var(--muted)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .verdict{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:20px 0}
+  .verdict>div{background:var(--paper);padding:16px 18px}
+  .verdict .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .verdict .v{font-size:15px;margin-top:4px;line-height:1.5}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ol.steps{padding-left:22px} ol.steps li{margin:8px 0}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .path{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:20px 24px;margin:24px 0;background:#ffffff}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){.verdict{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Skill 深度审查 · Deep Audit</div>
+    <h1>super-frontend-design 全面审查报告</h1>
+    <div class="sub">对象：v2.19.0（开发源码 <span class="path"><工作区>\.agents\skills\super-frontend-design\</span>）· 审查日期：2026-11-18</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 0. 结论 ============ -->
+<h2 id="s0">〇、一句话结论</h2>
+<p class="lead">这个 Skill 的工程质量在同类里属于罕见的高水平——门禁脚本、契约测试、红队样本、版本治理一应俱全，<b>但它已经把自己撑死了</b>：127 个文件、约 2.9 万行指令与知识，单次完整设计任务的指令负载估算超过 <b>15 万 token</b>。模型在一次任务里根本执行不完这套体系，于是出现了你感受到的两个症状——<b>「发挥不了全部实力」＝机制密度超过模型执行带宽；「调研没有大用」＝问卷收集的信息对最终产出的因果影响太弱</b>。两者都不是「做得不够」，而是「做得太多、问得太空」。</p>
+
+<div class="verdict">
+  <div><div class="k">症状一 · 发挥不了全部实力</div><div class="v"><b>根因确认：</b>指令负载超带宽 + 死引用断链 + 指令自相矛盾 + 合规仪式挤占创作注意力。知识都在库里，执行不到画布上。</div></div>
+  <div><div class="k">症状二 · 调研没有大用</div><div class="v"><b>根因确认：</b>问卷问的是用户答不了的抽象维度 + 双问卷重复问 + 数据经 5 跳衰减后只剩查表行 + 无项目记忆导致每次从零重问。</div></div>
+</div>
+
+<blockquote>关键判断：v2.0 → v2.19 的 19 个版本全部在做<b>加法</b>（每次加机制、加门禁、加流程），唯一一次减法是 v2.16.1 给主 SKILL.md 瘦身。但真正的重量在子技能层和 references 层，从未瘦身。下一个版本的主题不应该是新能力，而应该是<b>减法</b>。</blockquote>
+
+<!-- ============ 1. 范围与方法 ============ -->
+<h2 id="s1">一、审查范围与方法</h2>
+<table>
+  <tr><th style="width:190px">动作</th><th>覆盖内容</th></tr>
+  <tr><td>全量细读</td><td>主 SKILL.md（566 行）、research（906 行）、design（1,934 行）、design-context（422 行）、review（前 400 行细读 + 章节结构扫描）、theme / creative / critique / refine / animate / learn（结构扫描 + 关键段抽查）</td></tr>
+  <tr><td>脚本与规则</td><td>search.py 接口实测、slop_scan.py 参数与 30 条规则清单（rules/slop-table.json）、audit_integrity.py 实际运行</td></tr>
+  <tr><td>部署位核对</td><td>.zcode 与 .agents 两处安装副本（均 v2.19.0，排除 Mimosa 钩子状态文件后与开发源码零差异）；TeleAgent 技能目录</td></tr>
+  <tr><td>实测</td><td><code>python scripts/audit_integrity.py</code> → <b>PASS（41 项检查，0 findings）</b>；pytest 因当前运行时缺模块未跑（audit 已覆盖结构对账）</td></tr>
+</table>
+
+<!-- ============ 2. 体检快照 ============ -->
+<h2 id="s2">二、体检快照</h2>
+<table>
+  <tr><th>文件</th><th class="num">行数</th><th class="num">体积</th><th>备注</th></tr>
+  <tr><td>SKILL.md（主入口）</td><td class="num">566</td><td class="num">20 KB</td><td>路由 + 工作流 + 契约传递</td></tr>
+  <tr><td>subskills/design</td><td class="num"><b>1,934</b></td><td class="num"><b>93 KB</b></td><td>全库最大，Part 1–17 百科全书</td></tr>
+  <tr><td>subskills/review</td><td class="num">1,534</td><td class="num">58 KB</td><td>14 项灵魂检查 + 19 维度</td></tr>
+  <tr><td>subskills/research</td><td class="num">906</td><td class="num">46 KB</td><td>5 轮问卷 + 搜索协议</td></tr>
+  <tr><td>subskills/theme</td><td class="num">685</td><td class="num">32 KB</td><td>内含 Anthropic 品牌规范死内容</td></tr>
+  <tr><td>subskills/creative / design-context / animate / critique / refine / learn</td><td class="num">455 / 422 / 339 / 327 / 233 / 124</td><td class="num">—</td><td>其余子命令</td></tr>
+  <tr><td>references（39 文件）</td><td class="num">≈10,100</td><td class="num">≈280 KB</td><td>palettes 79 KB、design-tokens 35 KB、ux-guidelines 40 KB…</td></tr>
+  <tr><td><b>合计</b></td><td class="num"><b>≈29,000 行 / 127 文件</b></td><td class="num">≈400 KB</td><td>含 scripts / tests / templates / evals</td></tr>
+</table>
+<p class="footnote">主链串联（research → design-context → creative → theme → design → review）按 §5 加载机制属于「必须加载」，合计约 <b>6,500 行 / 296 KB</b>；design 阶段各步骤还要求按需加载 6–10 个 references（anti-ai-slop、macrostructures、composition-contract、state-contract、craft-polish、media-craft、design-theory、styles-catalog、palettes、ux-guidelines、admin-enterprise…）。按中英混合文本折算，单次完整设计任务的<b>指令侧负载 15 万 token 起步</b>，还不含用户对话、中间文档（Brief / DESIGN.md / 视觉论文 / 设计卡 / pass-data.yaml）与产出代码本身。</p>
+
+<div class="summary-box">
+  <div class="big">体检结论</div>
+  <ul>
+    <li><b>结构完整性：优秀。</b>audit_integrity 41 项全绿；安装副本与源码零差异；版本三处同步（frontmatter / evals.json / README 徽章）。</li>
+    <li><b>机制完整性：优秀。</b>九道机器门禁 + 8 套契约测试 + mutation 红队 + 63 条 evals，防自欺设计（退出码 2 不算通过、声明与实现分离对账）在同类 skill 里罕见。</li>
+    <li><b>执行可达性：不合格。</b>指令总量与流程仪式远超单次任务里模型的实际执行带宽——这是两个症状的共同源头。</li>
+    <li><b>调研有效性：不合格。</b>问卷设计与数据流向存在结构性缺陷（详见第四节）。</li>
+  </ul>
+</div>
+
+<!-- ============ 3. 症状一 ============ -->
+<h2 id="s3">三、症状一诊断：为什么「调用它发挥不了全部实力」</h2>
+
+<h3><span class="no">3.1</span>根因一：指令质量超过模型执行带宽（最主要）</h3>
+<p>design 子技能单文件 1,934 行 / 93 KB，其中 Part 2（52 种风格表）、Part 3（161 色板类别）、Part 4（57 字体配对）、Part 5（99 条 UX 规则）、Part 6（25 种图表）、Part 7（14 个技术栈）、Part 8（shadcn 全量用法）、Part 13/14/15/17（移动/桌面/专业软件/B 端模式）全部是<b>静态知识</b>——而这些知识在 references 目录里另有同名完整文件（styles-catalog.md、palettes.md、font-pairings.md、ux-guidelines.md、chart-types.md、desktop-patterns.md、admin-enterprise-patterns.md…）。<b>SKILL.md 抄了一份摘要，references 存了一份全文</b>，加载一次等于读两遍。</p>
+<p>后果是可预测的：模型的注意力被稀释在百科条目里，真正需要执行的动作序列（Step 1 → 1.5 → 1.6 → 1.7 → 2 → 2.5 → 3 → 4 → 4.5 → 5 → 6，共 12 步）与工艺指导（craft-polish、media-craft、design-theory——位于上下文中段）恰恰是最容易被长上下文丢弃的部分。于是出现典型行为：<b>仪式做了（标记注释、自评、清单勾选），工艺丢了</b>——产出的骨架合规、细节平庸。</p>
+
+<h3><span class="no">3.2</span>根因二：死引用与断链（模型执行时撞墙后静默降级）</h3>
+<table>
+  <tr><th>位置</th><th>问题</th></tr>
+  <tr><td><code>design/SKILL.md</code> Part 10、Step 2</td><td>写的是 <code>--design-system saas</code>、<code>--domain color</code>、<code>--stack react</code> 等<b>旗标式 CLI</b>——这是合并来源 ui-ux-pro-max 的接口风格。实际存在的是 <code>python scripts/search.py design-system saas</code>（子命令式）。模型照文档执行会失败，失败后通常静默跳过。</td></tr>
+  <tr><td><code>design/SKILL.md</code> Part 8</td><td><code>npx shadcn@latest search / docs / info / diff</code> 等 CLI 引用照搬自 shadcn skill，多数环境不可用。</td></tr>
+  <tr><td><code>design/SKILL.md</code> Part 9</td><td>要求设计时 <b>WebFetch 外网指南</b>（vercel-labs/web-interface-guidelines）——运行时无网或被拦即断链。</td></tr>
+  <tr><td>research 搜索协议</td><td>「3–5 个设计平台并行搜索 + WebFetch 打开 3–5 个结果 + 提取资产」标注<b>「不可跳过」</b>，但 Dribbble / Behance 有 Cloudflare 防护，现实中经常整段静默失败，流程无法兑现承诺 → 用户感知「没发挥实力」。</td></tr>
+  <tr><td>全部子技能 frontmatter</td><td><code>allowed-tools</code> 假定 Claude Code 工具集（Bash / WebSearch / AskUserQuestion）。部署到 .zcode / .agents 等运行时若无同名工具，<b>调研铁律（必须 AskUserQuestion）直接无法执行</b>，模型要么卡住、要么自问自答（违反自家 §0 绝对禁令）。</td></tr>
+</table>
+<p class="footnote">另：<b>TeleAgent 技能目录里没有安装 super-frontend-design</b>（只有 55 行的轻量版 frontend-design）。如果你在 TeleAgent 里调用过「前端设计」，实际跑的根本不是这个 Skill——这本身就是「发挥不了全部实力」的一种解释，值得先确认你通常在哪个 Agent 里调用它。</p>
+
+<h3><span class="no">3.3</span>根因三：指令自相矛盾，模型随机裁决</h3>
+<ul>
+  <li>Part 1「美丽默认值」：<b>默认无卡片布局</b>；Part 2 Block 匹配表：后台 → Data Tables + <b>Cards</b>；Part 8：卡片需求推荐 <b>Card</b> 组件族；Part 17：B 端模式复用优先。四处的「卡片」立场不一致，模型按上下文就近原则随机取舍，产出风格漂移。</li>
+  <li>research「对话执行规则 #1：每次最多 4 个问题」vs 第 4 轮实际排了 <b>5 问</b>（问题 9 / 10 / 11 / 12 / 12.5）——超限后执行时被迫拆分或丢弃，12.5（签名线索，最有价值的一问）最容易被丢。</li>
+  <li>research 问题编号本身有重复：第 1 轮「问题 4 — 反参考」与第 2 轮「问题 4 — 风格偏好」同号，是合并遗留债。</li>
+  <li>「选择一个方向并坚持」vs 15 个维度各自自由组合，方向一致性缺少裁决机制。</li>
+</ul>
+
+<h3><span class="no">3.4</span>根因四：合规仪式挤占创作注意力</h3>
+<p>数一数单次 design 任务要过的「关」：3 套契约落地（签名 / 构图六要素 / 状态派生表，各自带标记注释与自检清单）、Step 4.5 六轴自评（每轴 ≥3、总分 ≥24 才放行）、Step 5 八条硬约束、Step 6 交付清单 20 项 + 设计灵魂检查 11 项、review 前置 14 项 + 七宗罪 + 4 条软规则。全部自评类检查<b>没有牙齿</b>——模型给自己打分几乎不会低于阈值，「必须返回 Step 1」在实际运行中极少触发。而真正有牙齿的九道机器门禁测的都是<b>表面负向特征</b>（裸 hex、间距 4px、emoji 图标、AI 默认色…），craft 层（色彩压注策略、display 字体打法、间距节奏）零机检。结果：<b>模型把预算花在可被检查的仪式上，而无人检查的美学质量恰恰没人管。</b></p>
+
+<!-- ============ 4. 症状二 ============ -->
+<h2 id="s4">四、症状二诊断：为什么「每次的调研似乎没有大用」</h2>
+
+<h3><span class="no">4.1</span>根因一：问卷问错了对象——15 个维度里 11 个是用户答不了的审美抽象</h3>
+<p>品牌人格（「如果这个产品是一个人，TA 是什么性格？」）、情绪板（3 个词）、设计调性、动效方向、交互节奏、字体偏好——这类问题对绝大多数用户（尤其高频做后台 / 工具页的用户）来说无法给出有信息量的答案，实际大量落在「不确定，由你推荐」或预设词组上。而 AI 反过来<b>自己就有</b>「场景 × 动效映射表」「场景 × 色板类别表」——问了等于没问，交互成本却是实打实的 17–18 次作答。</p>
+<p>更关键的缺口：<b>真正决定设计成败的信息没有收集入口</b>——真实文案与数据、业务目标与优先级、品牌资产（logo / 品牌色）、「需要哪几个页面」这样的功能清单。Design Brief 模板里虽有「功能需求」字段，但五轮问卷里<b>没有任何一问喂它</b>；「关键页面」只在 design-context 的 shape 模式里才问。于是 Brief 的功能段要么从用户原始一句话里硬猜，要么空转——调研产出自然显得「没有大用」。</p>
+
+<h3><span class="no">4.2</span>根因二：双问卷——同一件事问了两遍，还用两套不兼容的词表</h3>
+<p>research 五轮问卷之后，design-context 的 Shape 工作流（<span class="path">design-context/SKILL.md §6.1 L188–240</span>）还有一套 <b>Discovery Interview 五问</b>：用户任务、访客意图、<b>品牌人格（第二遍）</b>、关键页面、设计约束。其中「品牌人格」两套词表完全不同——research 用 14 型枚举（极客工程师 / 优雅艺术家 / 叛逆先锋…），design-context 用 6 型特质量表（专业权威 / 友好亲切 / 激进创新…），<b>同一用户的两次回答被映射进两个不相通的枚举</b>，下游按各自词表查表，行为不一致。用户视角：答了十几问之后又被问一遍类似的东西——「调研没完没了且没用」的体感正是这么来的。</p>
+
+<h3><span class="no">4.3</span>根因三：数据到产出的因果链太长，衰减到只剩「查表一行」</h3>
+<p>链路是 research → Design Brief → design-context（PRODUCT.md + DESIGN.md）→ creative（视觉论文）→ theme（Token）→ design（代码），五跳每一跳都是一次 markdown 重写。调研收集的「品牌人格： 活力创业者」走到 design 阶段的实际作用，是查 Part 1 那张映射表的一行（「明亮大胆、强品牌色、大圆角」）。<b>调研前后对最终像素的差异 ≈ 一行查表结果</b>。用户答不答那 15 问，产出几乎一样——这就是「调研没有大用」的机制性解释。相反，调研里唯一真正能差异化产出的「签名线索」（问题 12.5）只有一问，且大概率落在「暂时说不上来」→ AI 反推 → 通用候选。</p>
+
+<h3><span class="no">4.4</span>根因四：无记忆铁律误伤项目级复用</h3>
+<p>§0 绝对禁令禁止一切跨会话历史偏好（防画像泄漏，方向正确），但连带把<b>项目级</b>复用也惩罚了：同一项目的第二个页面任务，照样从 15 问全量开始；「和上次一样」仍要重新确认多轮。PRODUCT.md / DESIGN.md 机制本来能解决（机制存在且合法），但「固化风格」的出口只挂在现有风格重构流程的结尾，<b>新建项目主流程没有固化询问</b>——项目记忆几乎从不形成。对每天做同场景页面的用户，这是纯粹的重复摩擦。</p>
+
+<h3><span class="no">4.5</span>根因五：B 端用户调研后没有「回报时刻」</h3>
+<p>C 端品牌场景在 creative 阶段有「方向发散」（2–3 个完整方向并置让用户选，这是整套调研里唯一让用户「看到回报」的环节）；<b>B 端（Operate）/内容站（Read）明确跳过方向发散</b>。于是 B 端用户的完整体验是：答 15+5 个抽象问题 → 等待 → 得到惯例方案。没有可视化的方向选择作为回报时刻，调研在感知上就是纯成本。</p>
+
+<!-- ============ 5. 缺陷清单 ============ -->
+<h2 id="s5">五、缺陷清单（按严重度分级）</h2>
+<table>
+  <tr><th>#</th><th>严重度</th><th>缺陷</th><th>证据位置</th></tr>
+  <tr><td class="num">1</td><td><span class="tag t-bad">致命</span></td><td>指令负载超带宽：主链 296 KB + references 按需再加载，单任务 15 万 token 起步</td><td>§5 加载机制 + design Part 1–17</td></tr>
+  <tr><td class="num">2</td><td><span class="tag t-bad">致命</span></td><td>双问卷且品牌人格两套词表不兼容，调研被问两遍</td><td>research L36–366；design-context L188–240</td></tr>
+  <tr><td class="num">3</td><td><span class="tag t-bad">致命</span></td><td>问卷维度错配：11/15 为审美抽象；真实内容 / 页面清单 / 品牌资产无收集入口</td><td>research 五轮问题全集</td></tr>
+  <tr><td class="num">4</td><td><span class="tag t-bad">致命</span></td><td>调研→产出因果链 5 跳衰减，最终影响 ≈ 查一行映射表</td><td>research → design Part 1 人格映射表</td></tr>
+  <tr><td class="num">5</td><td><span class="tag t-bad">致命</span></td><td>死引用：<code>--design-system</code> 等旗标式 CLI 不存在（实际为 search.py 子命令）；shadcn CLI；设计时外网 WebFetch</td><td>design L1124–1188、L1786–1791、L1060–1077</td></tr>
+  <tr><td class="num">6</td><td><span class="tag t-warn">严重</span></td><td>SKILL.md 与 references 大面积同内容双份（风格 / 色板 / 字体 / UX 规则各存两遍）</td><td>design Part 2/3/4/5 vs references 同名文件</td></tr>
+  <tr><td class="num">7</td><td><span class="tag t-warn">严重</span></td><td>指令自相矛盾：「默认无卡片」vs B 端 / Block 表 / shadcn 卡片推荐；「最多 4 问」vs 第 4 轮 5 问；问题 4 编号重复</td><td>design L119 vs L92/L1001/L1904；research L82 vs L104、L372</td></tr>
+  <tr><td class="num">8</td><td><span class="tag t-warn">严重</span></td><td>自评无牙齿（六轴 / 清单模型自高分）；机器门禁 30 条全为表面负向检查，craft 层零机检</td><td>design Step 4.5；rules/slop-table.json</td></tr>
+  <tr><td class="num">9</td><td><span class="tag t-warn">严重</span></td><td>无记忆铁律误伤项目级复用；固化出口仅挂重构流程，新建主流程无固化询问</td><td>主 SKILL.md §0；research 铁律 3；§3.6 结尾</td></tr>
+  <tr><td class="num">10</td><td><span class="tag t-warn">严重</span></td><td>B 端 / Read 场景无方向发散，调研无回报时刻</td><td>creative §0.5 触发判定；主 SKILL.md §3 接线</td></tr>
+  <tr><td class="num">11</td><td><span class="tag t-warn">严重</span></td><td>allowed-tools 假定 Claude Code 工具集，其他运行时调研铁律无法执行</td><td>全部子技能 frontmatter</td></tr>
+  <tr><td class="num">12</td><td><span class="tag t-muted">中等</span></td><td>theme §3「品牌规范（Anthropic 品牌）」为合并来源遗留死内容</td><td>theme L330–403</td></tr>
+  <tr><td class="num">13</td><td><span class="tag t-muted">中等</span></td><td>根 README 仍写「六道门禁」（skill 内已是九道）</td><td>README L17</td></tr>
+  <tr><td class="num">14</td><td><span class="tag t-muted">中等</span></td><td>evals 63 条为行为描述型人工评审样本——测路由不测「实力」，测不出本次两个症状</td><td>evals/evals.json</td></tr>
+  <tr><td class="num">15</td><td><span class="tag t-muted">中等</span></td><td>缓存目录残留（.pytest_cache / __pycache__），违反工作区 CLAUDE.md §7</td><td>skill 根目录 / scripts/</td></tr>
+  <tr><td class="num">16</td><td><span class="tag t-muted">中等</span></td><td>TeleAgent 未安装本 Skill（只有 55 行轻量版），跨端调用体验与开发预期不一致</td><td>TeleAgent skills 目录</td></tr>
+</table>
+
+<!-- ============ 6. 修复路线 ============ -->
+<h2 id="s6">六、修复路线图</h2>
+
+<h3><span class="no">P0</span>直击两个症状（1–2 天工作量）</h3>
+<ol class="steps">
+  <li><b>合并双问卷，砍到 6 问。</b>删除 design-context Discovery Interview（或改为纯派生，不再提问）；品牌人格统一用 research 的 14 型词表。必答保留：① 设计场景类型 ② 页面清单与真实内容（新增——现在是缺口）③ 参考 + 反参考 ④ 设计禁忌 ⑤ 技术栈 ⑥ 签名线索。其余 11 个审美维度改为 AI 按 Brief 推导并在文档标注 <code>[推导]</code>，不再向用户发问。</li>
+  <li><b>把「抽象问」换成「具体选」。</b>所有场景（含 B 端）在调研尾声由 AI 产出 2–3 张<b>方向卡</b>（真实 hex 色板 + 字体对 + 一句话布局草图 + 取舍说明）让用户选——把 creative §0.5 的方向发散从「C 端专属」放宽到全场景，替代抽象问答。这是让调研「有用」的最短路径：用户答不了「你是什么人格」，但一定答得了「这三个方向选哪个」。</li>
+  <li><b>项目级记忆默认化。</b>项目根存在 DESIGN.md / PRODUCT.md → 直接复用，仅 1 问差异确认（机制合法，现在只是没接进主流程）；主流程交付后默认询问固化。同项目第二次任务从 15 问降为 1 问。</li>
+  <li><b>修死引用。</b><code>--design-system</code> 等统一改为 <code>python scripts/search.py design-system saas</code> 实测接口；删除 npx shadcn CLI 与设计时外网 WebFetch 依赖（改为 references 内置）；allowed-tools 与正文工具名改为「AskUserQuestion（Claude Code）/ question（TeleAgent）」双运行时写法。</li>
+</ol>
+
+<h3><span class="no">P1</span>治「发挥不了全部实力」（约 1 周）</h3>
+<ol class="steps" start="5">
+  <li><b>design SKILL.md 瘦身：1,934 行 → ≤500 行执行程序。</b>删掉 Part 2/3/4/5/6/13/14/15/17 的静态知识表（references 已有同名完整文件，SKILL.md 里是重复摘要），只保留「何时读哪个文件」的一行指针 + 执行步骤。预计单任务指令负载减半。同理处理 review（1,534 行）与 research（906 行）。</li>
+  <li><b>加载预算制度。</b>串联执行时只保留<b>当前阶段</b>的 SKILL.md 在上下文中，上游结论统一走 pass-data.yaml 传递（机制已存在，现状是全链叠加不释放）。</li>
+  <li><b>矛盾裁决表。</b>把已知冲突一行写死：C 端 Persuade 默认无卡片布局 / B 端 Operate 默认表格与卡片是惯例；「最多 4 问」按真实工具上限修正第 4 轮拆分；问题编号去重。</li>
+</ol>
+
+<h3><span class="no">P2</span>结构性优化（2–4 周）</h3>
+<ol class="steps" start="8">
+  <li><b>craft 层正向机检。</b>slop_scan 增加正向规则：display 字体存在且非默认、色相压注声明存在、间距节奏非均匀分布——把「没人检查的美学质量」变成可 grep 的项。</li>
+  <li><b>evals 升级为差异度红队。</b>新增样本组：同一 Brief 只微调一个维度（如品牌人格 A vs B），产出应显著不同——直接测「调研数据是否真的影响产出」，对症本次症状二。</li>
+  <li><b>清理杂项。</b>删除 theme Anthropic 品牌节；清缓存目录；根 README「六道」→「九道」口径对齐；明确 TeleAgent 安装策略（要么装 super 版，要么在轻量版里注明边界）。</li>
+</ol>
+
+<!-- ============ 7. 战略判断 ============ -->
+<h2 id="s7">七、战略判断</h2>
+<p class="lead">这个 Skill 的三大契约机制（签名 / 构图 / 状态）与九道门禁的<b>设计思想</b>是真正的资产——把「只能演示 happy path」「结构名对了结构没做」这类隐性失败变成可机检项，这个思路值得保留。问题在于<b>承载方式</b>：它把「设计知识库」（2 万行）、「执行程序」（5 千行）、「质检门禁」（3 千行）揉在同一个加载平面里，任何一次调用都要面对全部三者。</p>
+<p>正确的目标形态是三层分离：<b>知识层按需检索</b>（references 已经是了，只需删掉 SKILL.md 里的重复摘要）、<b>程序层小而硬</b>（每个子技能 ≤300 行的纯流程）、<b>门禁层照旧</b>（脚本本来就不进上下文）。做到这一点，「发挥不了全部实力」会自然消解——不是模型变强了，而是它终于能在一次任务的带宽里把这个 Skill 的实力执行完。</p>
+<p>调研侧同理：它需要从「向用户收集审美参数」转向「向用户收集<b>只有用户知道的事实</b>（内容、页面、约束、独有物）+ 向用户展示<b>只有 AI 能生成的选项</b>（方向卡）」。问该问的，选能选的——调研立刻从成本变成杠杆。</p>
+<p class="footnote">审查执行：TeleAgent · 2026-11-18 · 证据核对至 v2.19.0 开发源码（与 .zcode / .agents 安装副本零差异）。本报告未改动任何 skill 文件；修复动作待确认后另行执行。</p>
+
+</div>
+</body>
+</html>

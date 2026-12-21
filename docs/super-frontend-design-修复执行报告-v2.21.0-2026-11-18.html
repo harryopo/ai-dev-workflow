@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 修复执行报告 · v2.21.0 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+    font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:34px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:48px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:16.5px;margin:26px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  blockquote.template{border-left-color:var(--ok)}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  .flow{font-family:var(--font-mono);font-size:12.5px;background:#f3efe7;border:1px solid var(--rule);padding:14px 18px;margin:14px 0;line-height:2;overflow-x:auto;white-space:pre}
+  .flow b{color:var(--accent)}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Fix Execution · v2.20.0 → v2.21.0</div>
+    <h1>super-frontend-design 修复执行报告 · 调研相位化 + 运行播报协议</h1>
+    <div class="sub">实施依据：用户链路模型（需求访谈 → 知识调研 → 带结果再访谈 + 灵感站展示 + 思考链路可见）· 执行日期 2026-11-18 · 三处门禁全绿</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结果一句话</h2>
+<p class="lead">v2.21.0 把调研从「问答 → 搜索（时点模糊）→ 方向卡」重构为用户提出的完整链路：**两段访谈夹一次知识调研（Phase A → Phase B 并发 → Phase C 再访谈三动作）**；知识调研成为显式必备相位并开出**双通道**（视觉参考 + 实现方法论——GitHub/文档/博客解除误禁）；灵感站清单从"文档里躺着"变成 Phase B 播报的必附菜单；全流程新增**运行播报协议**——每个相位转换必播报、门禁 FAIL 必播报、并发诚实（播报先行、工具后跑）。audit 42 项 × 3 位置全绿，安装副本零差异。</p>
+
+<div class="summary-box">
+  <div class="big">验证快照（2026-11-18 实测）</div>
+  <ul>
+    <li><b>audit_integrity：42 项 PASS × 3 位置</b>（开发位 + .zcode + .agents），0 findings；round-count 对账（3 轮口径全库一致）</li>
+    <li><b>门禁脚本 / 判定表 / gates.json 零改动</b>——不触发契约测试重跑条件</li>
+    <li><b>版本三处同步</b>：SKILL.md frontmatter / evals.json / README 徽章 = 2.21.0；evals 67 → 70，JSON 语法校验通过</li>
+    <li><b>旧口径零残留</b>：「我自己看看」「追加回本文件」等旧触发词 grep 全库零命中</li>
+    <li>顺手修正主 SKILL.md §7.2 一处 v2.20.0 漏网旧口径（direction-candidates 注释「仅 C 端」→「全场景含 B 端」）</li>
+  </ul>
+</div>
+
+<h2>一、新调研链路（落地形态）</h2>
+
+<div class="flow">Phase A｜访谈第一段（第 1-2 轮 · 问事实）
+  问题1 场景类型 ─ 问题2 页面清单与真实内容 ─ 问题3 参考【含「我自己去灵感站逛逛」新选项】
+  ─ 问题4 反参考与禁忌 ─ 问题5 技术栈 ─ 问题6 签名线索
+        ↓
+<b>Phase B｜知识调研与灵感浏览（并发 · 必备相位 · 铁律 7）</b>
+  播报先行（含 2-4 站灵感菜单 + 用户原话模板）→ 工具后跑
+  双通道：视觉参考（设计作品平台）+ 实现方法论（GitHub/文档/博客找开源方案）
+  AI 推导段同步进行 ─ 结论落 output/research-notes.md（同场景复用不重搜）
+        ↓
+Phase C｜再访谈第二段（第 3 轮 · 带着结果回来问）
+  动作① 灵感回流收口（URL→learn / 截图→多模态 / 组件→MCP / 提示词→反解）
+  动作② 调研所得追问（0-2 问 · 有值得问的才问）
+  动作③ 方向卡确认（AI 推导 × 调研所得 × 用户带回物，三源合成）</div>
+
+<h3>Phase B 播报模板（用户原话成为标准模板）</h3>
+<blockquote class="template">正在调研中，基于你说的「{场景类型 / 参考对象 / 关键要求}」，这里有一些灵感网站供你参考查阅，你可以把觉得好看、符合你想法的类似的代码、提示词、截图发给我让我看：{2-4 个站点}。我这边同时去搜双通道：视觉参考 + 实现方法论。完成后给你结果摘要和几个具体问题，再把所有输入合成 2-3 张方向卡供你选。</blockquote>
+<blockquote class="template">知识调研完成，下面是结果：{3-5 条摘要}。{你发我的 X 已并入参考}。基于这些我有几个具体问题，之后把所有输入合成 2-3 张方向卡给你选。</blockquote>
+
+<h3>触发分级（"不重复造轮子"的落地）</h3>
+<table>
+  <tr><th>情形</th><th>深度</th></tr>
+  <tr><td>场景在库内已熟（B 端后台 / 常规 SaaS / 常规落地页）</td><td>轻查：search.py 检索内置 + 菜单照发；外网 1-2 个定向检索</td></tr>
+  <tr><td>新形态 / 新媒介 / 陌生参考 / 用户点名方案</td><td>深挖：双通道全网搜索 + 动态菜单扩充</td></tr>
+  <tr><td>用户选了「我自己去灵感站逛逛」</td><td>菜单优先：先发菜单等回流，同时轻查补缺口</td></tr>
+  <tr><td>无网 / 平台被拦</td><td>降级：如实播报 + 内置继续（六问与方向卡不依赖外网）</td></tr>
+  <tr><td>research-notes.md 已有同场景记录</td><td><b>复用：直接复用不重搜</b>，仅补新关键词缺口</td></tr>
+</table>
+
+<h2>二、双通道搜索（解除 11 个误禁来源）</h2>
+<table>
+  <tr><th>通道</th><th>搜什么</th><th>允许来源</th><th>喂给谁</th></tr>
+  <tr><td><b>视觉参考通道</b></td><td>UI 截图、组件样式、整页气质</td><td>Dribbble / Awwwards / Mobbin 等（禁文章源规则<b>仅约束此通道</b>）</td><td>方向卡与参考解构</td></tr>
+  <tr><td><b>实现方法论通道</b><span class="tag t-ok">新增</span></td><td>开源方案、组件库、模板、最佳实践</td><td>GitHub / 官方文档 / awesome 列表 / 技术博客（web.dev、css-tricks、smashingmagazine 等在<b>本通道合法</b>）</td><td>技术选型与 design 实现</td></tr>
+</table>
+<p>此前 medium / css-tricks / dev.to / web.dev 等 11 个来源被「绝对禁止搜索」一刀切——用户想补的"开源方案和方法论"恰好全在被禁名单里，这正是"调研没大用"的残余病根之一。本轮按通道拆分禁令：视觉通道规则不变，方法论通道定向解锁。</p>
+
+<h2>三、运行播报协议（主 SKILL.md §5 新节）</h2>
+<p><b>五要素</b>：①正在做什么 ②依据回指（"基于你说的XXX"）③用户可并行做什么 ④接下来做什么 ⑤产出预告。<b>全链路 10 时点</b>：路由后链路总览 / 每轮问题前一句话 why / 知识调研开始五要素+菜单 / 调研完成→结果摘要+追问预告 / 方向卡三看 / 进入设计实现三契约+门禁预告 / <b>门禁跑批后 PASS+FAIL 如实播报</b> / 交付清单+AI 代拟声明+固化询问 / 复用入口 / 任何失败降级如实。</p>
+<ul>
+  <li><b>并发诚实条款</b>：聊天运行时无法真正边等用户边跑工具——实际做法是播报先行、工具后跑，用户在工具执行窗口逛站，体感即并发；<b>不得声称"后台并行运行"</b></li>
+  <li><b>静默即违规</b>：静默降级 / 静默修复 / 静默跳过 / 门禁 FAIL 不播报 = 违反协议——与 v2.20.0 的诚实降级纪律互为表里</li>
+  <li>design Step 5/6 补执行播报与门禁结果播报（FAIL 项列出 + 修复动作 + 复跑结果，禁止只报绿）</li>
+</ul>
+
+<h2>四、顺手修复的三个隐患</h2>
+<table>
+  <tr><th>#</th><th>隐患</th><th>修复</th></tr>
+  <tr><td class="num">1</td><td>灵感站双层地图（v2.14 引入）无流程钩子——「我自己看看」选项不存在，菜单永远点不到</td><td>问题 3 新增「我自己去灵感站逛逛」选项；Phase B 播报必附菜单；inspiration-sources §4 触发口径同步</td></tr>
+  <tr><td class="num">2</td><td>inspiration-sources §0 允许运行时"新好站追加回本文件"——自写 references/ 会造成三处部署副本漂移并绕过门禁审计（孤儿/计数对账）</td><td>改为记项目级 <code>output/research-notes.md</code>；种子表更新走开发流程回灌（改文件→跑 audit→同步部署位）</td></tr>
+  <tr><td class="num">3</td><td>主 SKILL.md §7.2 direction-candidates 注释残留「仅 C 端品牌场景」旧口径（v2.20.0 漏网）</td><td>修正为「research 第 3 轮方向卡产出（全场景含 B 端）」</td></tr>
+</table>
+
+<h2>五、数字对比</h2>
+<table>
+  <tr><th>指标</th><th class="num">v2.20.0</th><th class="num">v2.21.0</th></tr>
+  <tr><td>调研相位</td><td class="num">问答→搜索（时点模糊）→方向卡</td><td class="num">Phase A/B/C 显式三相位，知识调研必备</td></tr>
+  <tr><td>搜索通道</td><td class="num">1（仅视觉）</td><td class="num">2（视觉 + 方法论，+11 解锁来源）</td></tr>
+  <tr><td>再访谈动作</td><td class="num">1（方向卡）</td><td class="num">3（回流收口/追问/方向卡）</td></tr>
+  <tr><td>灵感站菜单触发钩子</td><td class="num">0（选项不存在）</td><td class="num">1 选项 + Phase B 必附菜单</td></tr>
+  <tr><td>播报时点</td><td class="num">0（无协议）</td><td class="num">10（五要素模板）</td></tr>
+  <tr><td>知识沉淀位</td><td class="num">无（会自写 references）</td><td class="num">项目级 research-notes.md</td></tr>
+  <tr><td>evals</td><td class="num">67</td><td class="num">70（+播报/回流/门禁播报三条）</td></tr>
+  <tr><td>audit</td><td class="num">42 PASS × 3</td><td class="num">42 PASS × 3</td></tr>
+</table>
+
+<h2>六、遗留项</h2>
+<table>
+  <tr><th>项</th><th>状态</th><th>说明</th></tr>
+  <tr><td>craft 层正向机检</td><td><span class="tag t-warn">推迟</span></td><td>同 v2.20.0——需改 slop-table + 契约测试，当前运行时缺 pytest，不盲改门禁脚本</td></tr>
+  <tr><td>git 提交</td><td><span class="tag t-warn">未做</span></td><td>改动已三处生效；v2.20.0 + v2.21.0 可一并按显式路径提交</td></tr>
+</table>
+
+<blockquote>下一步建议：用真实设计任务 dogfood v2.21.0——重点体验 Phase B 播报（收到灵感菜单 + 看到搜索在跑）与 Phase C 三动作（带回链接被并入 + 调研所得变成具体问题）。若体感达标，把 v221-001/002/003 纳入常态回归。</blockquote>
+
+<p class="footnote">执行：TeleAgent · 2026-11-18 · 改动：开发源码 + 两处安装副本共 8 个文件 · 佐证：audit 42 项 × 3 位置 PASS、evals JSON 70 条合法、旧口径 grep 零残留、三处字节级零差异。前置链：全面审查报告（诊断）→ v2.20.0 执行报告（调研重构/瘦身/死引用）→ 本报告（相位化/播报协议）。</p>
+
+</div>
+</body>
+</html>

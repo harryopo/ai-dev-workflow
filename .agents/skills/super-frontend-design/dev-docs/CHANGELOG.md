@@ -1,0 +1,97 @@
+# CHANGELOG — super-frontend-design 开发迭代记录
+
+> 开发态档案（发布包不含）。格式：动机 → 改动 → 验证。新版在前。
+
+## v2.29.0（2026-12-13）信付认内容 + 完工闸 + 生意分诊（开源四源吸收）
+
+**动机**：用户部署后要求"搜最新开源项目再借鉴"。全领域调研四大发现：Leonxlnx/taste-skill（128.8k★ MIT，82 万安装）、VoltAgent/awesome-design-md（139.9k★ MIT，134 品牌 DESIGN.md）、google-labs-code/stitch-skills（18k★ Google 官方，v2.28 已吸收大半）、Ponytail（210k★，53 行复用阶梯，1686 会话实测证据）。对账后用户拍板：A1+A2 深接入、B 组六项全做、C 轻通道、remotion 不引。
+
+**改动**（A 深接入 / B 轻接入 / C 通道）：
+- **A1 完工闸**：新增 `scripts/finish_gate.py`——聚合 gates_all 逐轮判定 + 3 轮上限 + 账本留痕（exit 0 收工 / 1 续修 / 2 无效 / 3 上限呈报）；SKILL.md §8 收工纪律 + Claude Code hooks.Stop 接入指引（无钩子运行时按退出码纪律）；tests/test_finish_gate.py 7 项契约测试
+- **A2 机检扩充**：layout_scan L11 段高漂移（整屏式布局各屏高度极差>1.25 告警）+ L12 空视觉（图挂 FAIL/视觉容器空置 WARN）+ `--viewports` 多档视口；anti-ai-slop 新增规则 15"禁止编造可验证事实"（独立内容真实性 P0 节+invented-facts 硬规则：555 假号段/123 Main St/XX 区占位；[待客户确认] 为合规占位不误伤）
+- **B1 真图三件套** → media-craft §2.6：按生意取图/替身显式标注（绝不冒充客户场地）/页脚一行可展开信用行
+- **B2 重效果预算** → animate Step 0.4：WebGL 上下文硬上限 4、shader/滚动场景只给 software/gaming/tech、手机+reduced-motion 静态降级必配、每页 1-2 个 moment；creative 产物入页同受约束（独立艺术品除外）
+- **B3 生意六类分诊** → research：software/gaming/tech/product/service/place 由 AI 从问题 1-3 派生（标 [推导]，置信度低走第 3 轮追问）——不新增问数；pass-data 增 business-kind 字段
+- **B4 DESIGN.md 补章** → design-system-template 9→11 节（§10 响应式行为/§11 Agent Prompt Guide，§5 补栅格与留白哲学）；design-context §5 模板同步；四预设（tdesign/ant-design/material-3/shadcn-style）各补 §10 品牌真实断点（antd xxl≥1600/M3 compact-medium-expanded 600/840dp/Tailwind 640-1536；tdesign 无官方断点来源，写明通用默认档不冒充）
+- **B5 复用阶梯 + 捷径注释** → design（改现有项目：只改被要求的→复用项目已有→用生态现成→才写新代码）+ refine 注意事项；故意捷径必须留 `/* shortcut: 原因+何时回头 */` 注释并列进交付播报
+- **B6 极端文案压力测试** → design Step 1.6.5：主标题×2 长度/CTA 双行/列表最长值过压，过不了回 Step 1.5 换结构不硬写
+- **C1 品牌 DESIGN.md 轻通道** → inspiration-sources §6.1：134 品牌按需取（raw.githubusercontent 路径已核实：design-md/<品牌>/DESIGN.md），本地 26 品牌 HTML 优先，只取成分不取品牌、记录来源、无网降级
+
+**不引存档**：stitch-skills MCP 整包（外部 API 依赖）/remotion 走查视频（用户决定）/Worktrunk（并行分支管理与设计无关）/taste-skill"脚本发牌决定布局配色"哲学（与方向卡用户选定制冲突，只吸收其纪律层）。
+
+**验证**：test_finish_gate 7/7 PASS；test_slop_scan 9 检查 PASS（新规则红利命中）；L11/L12 探针真实浏览器验证（坏图/空容器/漂移 1.58 三例全中）；evals 86→89（n290-001/002/003）；修一个自己制造的 slop-table JSON 转义事故（工具参数单反斜杠）+ evals 裸引号事故（重写三分区收口）；audit_integrity 全量见发布记录。
+
+## v2.28.0（2026-11-25）适配领域调研吸收（web-design-engineer）
+
+**动机**：用户部署全局后要求再调研多端适配的开源方法论/方案/skill。
+
+**调研结论**：专项"多端适配" skill 在全网几乎空白——最接近的是 gitee 字节系 web-design-engineer（MIT，web 设计全流程 skill，含视口适配检查）；其余为官方体系（web.dev Learn Design / MDN / Apple HIG——ux-guidelines 已整合）与设计系统（Meta Astryx——非适配能力，只记录）。
+
+**改动**（对账后三项吸收、一项不引）：
+- multi-device-adaptation §6「交付前目标设备检查」：按产出类型定必验视口（响应式网页 390/768/1280 三档、移动原型真机+设备框、固定画布双态缩放）+ 设备框样机实践指引
+- design Step 6 挂「目标设备渲染验证」清单行（M1-M7 联动）
+- research 铁律 7.5「点名即核验」：用户点名产品/SDK/版本先 WebSearch 核实再设计（源自其 Step 0 Verify Facts）
+- 不引 Tweaks 变体面板（交互调试工具非适配能力，且与方向卡机制冲突）
+- 工程适配：audit version-field 兼容 metadata.version 形态（TeleAgent frontmatter 不允许顶层 version 的发布形态）
+
+## v2.27.0（2026-11-25）多端适配层（用户指出核心缺口）
+
+**动机**：用户指出"PC 端和移动端不是简单自适应窗口，而是多端适配——UI 偏移、位置不对、布局移动端不合理、不符移动端操作习惯"。查证证实：组件级桌面→移动转换表 0 命中；layout_scan 渲染层仅 1280×800 单视口（移动端 UI 偏移在实测层测不到）；移动特有 bug（地址栏 100vh/键盘遮挡/fixed 失灵）只有散点无系统。
+
+**改动**：
+- 新建 multi-device-adaptation.md（多端适配手册）：组件级转换模式表（12 类组件桌面→移动映射）+ 触控习惯差异清单 + 移动特有 bug 陷阱库 + 双视口审查判据
+- layout_scan 渲染层双视口（1280×800 + 390×844）逐视口独立判定（L1/L4/L5/L7/L8 每视口各查）——排除条件 per-viewport
+- design Part 11 指针改挂新手册；review-dimensions §4 扩实操判据；visual-loop §2 移动截图判据接 Q9
+- evals +n260-003（双视口实测）+n260-004（组件级转换）
+
+**验证**：audit 42 × 3 部署位 PASS；layout_scan 双视口实测（近红外灯归档页移动视口检出偏移级问题）；发布包重新导出排除 dev-docs/
+
+## v2.26.0（2026-11-25）竞品超越吸收（缪斯）
+
+**动机**：用户指令"吸收它好的地方，超越完胜"。
+
+**改动**：① 新增第 10 道门禁 layout_scan（L1-L10 版面硬伤：字叠/裁切/行高/字号/出界/负距/nowrap/窄栏——render_probe 管不到的"文字事故"层）② gates_all 十闸统一入口（单进程合并）③ 中文排版八规 → typography.md ④ 配色结构五查 P3-P7 → craft-polish §5.5 ⑤ 报告页四档 → design-context。不引三项（run_ledger 与 pass-data 重复 / 65 卡卡规形态不兼容 / emoji 视觉语言非能力）。
+
+**验证**：audit 42 × 3；mutation 红队全检出；layout_scan 开箱实测抓到归档页 2 告警（窄栏 L10 + 行高 L3）；evals 84。
+
+## v2.25.0（2026-11-23）modern-web-guidance 双层接入
+
+**动机**：用户三仓库调研拍板"全做"（A 轻接入 + B 深接入）。
+
+**改动**：css-modern-features 12→19 项（View Transitions/@starting-style/anchor/field-sizing/可定制 select/details 互斥/text-box/注册属性）；design Part 2 加官方指南通道（npx search/retrieve/legacy-scan + 诚实降级）；Step 5 约束 9 现代特性优先；review 2.15 现代特性采纳审查。better-design（能力全覆盖）与 open-design（产品级形态不兼容）只记录。
+
+**验证**：audit 42 × 3；evals 82；中途 5 个 FAIL 全是文本陷阱（斜杠词被当路径误判 + blockquote 嵌 fence）修后全绿。
+
+## v2.24.0（2026-11-19）对话式智能路由
+
+**动机**：用户"一步一步的对话中也能充分调取、智能路由"——输入端从未设计。
+
+**改动**：主 SKILL §2 微意图路由表（10 类口语碎片→子技能增量调用）+ 三纪律（不回炉/只加载目标子技能/改后即验）；research 会话级续接（pass-data 复用，与 Brief 冲突按方向修正处理）；refine/animate/learn/design 四子技能加增量模式入口。加载预算制度不变（游击与流水线两形态并存）。
+
+**验证**：audit 42 × 3；evals 77+3。
+
+## v2.23.x（2026-11-18）视觉验证闭环 + 三轮实测修复
+
+**v2.23.0**：新建 visual-loop.md（渲染→截图→读图十问→返工→复截图循环 + 六条防偷懒纪律）；design Step 6.5 不可跳过；review 视觉维度基于截图、签名检查对首屏截图执行；critique 截图优先；播报协议 +3 时点；铁律 14。
+**v2.23.1**：近红外灯任务复盘回写——视觉呈现分级关卡（3D/视频类先出方案对比表交用户选，禁静默降级）+ research 铁律 8 能力边界前置验证 + 首帧检查点 + 视审十问→十二问（时序连贯/交互符合声明）+ 素材纪律（禁估计值）。
+**v2.23.2**：素材融合规则（media-craft §2.5 去底与底色适配三选一 + 发光产品唯一光源专项 + 分栏禁令 + 视审 Q13）。
+**v2.23.3**：全量探索补完 40%（细读 6 子技能 + 实测 5 脚本）：修 state_check 跨文件判定 bug（与双载体规范冲突必误报，两遍式合并 + 正反双验证）；修 audit part-claim 非数字子节盲区 + 红队样本锚过期；修 theme 3 处虚假资产声明。
+
+## v2.22.0（2026-11-18）四文件深度分流瘦身
+
+**动机**：用户"瘦身不要降低质量，做好分流与索引"。原则：决策智能留主文件、数据与判据进参考库、每个分流点带"何时读/能读到什么"。
+
+**改动**：review 1534→493（2.1-2.15 维度详情→review-dimensions.md）；research 895→499（→research-protocols.md 八节）；theme 791→320（→theme-presets.md）；design 787→630（契约判据回 contract 库）。度量修正：LF 精确计数取代 Measure-Object（此前偏低 20%）。
+
+## v2.20-2.21（2026-11-18）调研重构 + 相位化 + 播报
+
+**v2.20**：5 轮 15+5 问 → 3 轮（事实六问 + AI 推导审美 + 全场景方向卡）；项目级复用单问题确认；design 1934→787 指针化；死引用修复（--design-system→search.py）；加载预算制度；双问卷合并。
+**v2.21**：Phase A/B/C 相位化（两段访谈夹知识调研）；双通道搜索（视觉参考 + 实现方法论解锁 GitHub/文档/博客）；灵感浏览并发（播报先行工具后跑 + 诚实条款）；rework 发现与机检同权；运行播报协议（五要素 + 10 时点）。
+
+## v2.19.0（2026-11-15）learn 子技能（三档：复刻/改造/借鉴 + 版权红线）
+
+## 更早期（v2.0-v2.18）
+
+六阶段架构确立（research→design-context→creative→theme→design→review）；三大契约（签名/构图/状态）+ 对应检查脚本；九门禁与 gates.json 治理；saturated-lanes 饱和赛道 + 二阶反射；方向发散与选用机制；契约测试与 mutation 红队；灵感站地图（inspiration-sources）；品牌人格 8→14 型；161 色板/57 字体对/21 Macrostructures 数据集。
+
+> AI生成

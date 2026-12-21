@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 双技能审查优化报告 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+    font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:33px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:48px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:16.5px;margin:26px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--accent)} .t-muted{color:var(--muted)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Dual-Skill Review · skill-creator + skill-merger</div>
+    <h1>super-frontend-design 双技能审查优化报告</h1>
+    <div class="sub">对象：v2.21.0 · 审查框架：《技能孵化器》有效性标准 ×《技能智能合并助手》变更单元方法论 · 执行日期 2026-11-18</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结论一句话</h2>
+<p class="lead">两套外部标准给出的总评是：**结构与机制已属高水准，但按《技能孵化器》的「有效 Skill」标准衡量仍有 4 处硬伤——其中 2 处本轮已修复**（frontmatter 缺 <code>name_cn</code>/<code>description_cn</code> 前端必需字段、安全扫描从未执行），**2 处是需要你决策的结构性权衡**（<code>version:</code> 字段跨生态冲突、README/version-log 等开发文档与「禁杂讯」原则的冲突），另发现 4 个子技能超出 500 行渐进披露红线（v2.22 候选）。《技能智能合并助手》的三方合并流程本体不适用（无广场版本），但其功能变更单元聚类方法验证了 v2.20+v2.21 两轮改动**内聚无脏耦合**。</p>
+
+<div class="summary-box">
+  <div class="big">本轮实际执行的修复（3 项，已三处同步+验证）</div>
+  <ul>
+    <li><b>frontmatter 补齐</b>：<code>name_cn: 超级前端设计</code> + <code>description_cn</code>（TeleAgent 前端显示必需字段，此前缺失）——补后 659 字符（限 1024 ✓），audit 42 项 × 3 位置 PASS 不变</li>
+    <li><b>安全扫描首次执行</b>（skill-creator 第 8 步补课）：<code>teleai_claw_scan</code> combined 模式——skill 内容<b>零真实风险</b>（1 个误报已独立判定，详见第三节），另发现 2 处 <code>__pycache__</code> 漏网缓存已入回收站</li>
+    <li><b>标准验证器实测</b>：skill-creator 的 <code>quick_validate.py</code> 首跑暴露 <code>version:</code> 非法键与 <code>name_cn</code> 缺失两项（后者已修，前者为权衡项）</li>
+  </ul>
+</div>
+
+<h2>一、《技能孵化器》标准逐项审查（10 项）</h2>
+
+| # | 标准 | 判定 | 说明 |
+|---|---|:---:|---|
+| 1 | frontmatter 必需字段（name/description/name_cn/description_cn） | <span class="tag t-bad">缺失→已修</span> | name_cn/description_cn 补齐并三处同步；description 触发机制合格（what+when+全部触发词都在 description 内 ✓） |
+| 2 | **SKILL.md ≤500 行红线** | <span class="tag t-warn">4 处超标</span> | 主 480 ✓；research <b>700</b> ✗ · review <b>1534</b> ✗ · design <b>577</b> ✗ · theme <b>641</b> ✗；其余 6 个子技能达标。按「单次加载」口径（加载预算制度下其余阶段不驻留），超标发生在各自阶段的驻留期 |
+| 3 | 三级渐进披露 | <span class="tag t-ok">合格</span> | metadata 常驻 → SKILL.md 触发加载 → references 39 文件一层深按需检索（v2.20 的指针化+search.py+加载预算制度与该原则同构） |
+| 4 | 信息不重复（SKILL.md vs references 二选一） | <span class="tag t-ok">已消重</span> | v2.20 已把 design 的 7 大静态表指针化；review 1534 行仍待同法处理（v2.22 候选） |
+| 5 | 禁杂讯文件（README/CHANGELOG 等） | <span class="tag t-warn">权衡项</span> | README.md/version-log.md/RELEASE-NOTES.md 存在——但它们是**开发仓库治理的产物**，audit 门禁依赖 README 徽章做版本三方对账（删=门禁 FAIL）。结论：Claude Code 开发模式与 TeleAgent 发布模式的差异，不是简单删除问题（见第四节权衡） |
+| 6 | scripts 必须实测 | <span class="tag t-ok">合格</span> | 九道门禁/契约测试/mutation 红队全套实测（pytest 依赖缺失为环境项，v2.20 起已如实登记） |
+| 7 | 发布前安全扫描 | <span class="tag t-bad">从未执行→本轮已跑</span> | combined 扫描 15.5s：skill 侧零真实风险 + 1 误报判定 + 2 缓存清理；主机侧另有环境发现（与 skill 无关，见附注） |
+| 8 | 大文件含检索模式 | <span class="tag t-ok">合格</span> | palettes(79KB)/font-pairings 等大文件已配 <code>search.py</code> 检索入口（比 grep 模式更进一步：结构化子命令） |
+| 9 | 子技能 frontmatter 规范 | <span class="tag t-ok">非问题</span> | 子技能 name 带冒号（<code>super-frontend-design:design</code>）——它们由主入口路由加载、不独立注册，TeleAgent 不会把它们当独立 skill 校验；独立发布时再改 |
+| 10 | 迭代闭环 | <span class="tag t-ok">优秀</span> | version-log 每版记录「为什么做+验证记录」，正是 skill-creator 第 7 步要求的迭代留痕——虽然形式上撞了「禁杂讯」条款，实质是质量机制 |
+
+<h2>二、《技能智能合并助手》方法论应用（4 项）</h2>
+
+| # | 应用点 | 结果 |
+|---|---|:---:|
+| 1 | **功能变更单元聚类**审查 v2.20+v2.21 两轮改动 | <span class="tag t-ok">内聚无脏耦合</span>：调研相位化单元（research+主SKILL+design+inspiration-sources+evals 五文件同改，单能力多文件 ✓）；播报协议单元（主SKILL §5+research+design ✓）；无「无关能力混入同一文件」的脏改动；无互斥修改未解决项 |
+| 2 | 部署位一致性（三向校验的方法论等价物） | <span class="tag t-ok">零差异</span>：开发位/.zcode/.agents 三处字节级一致（含本轮 frontmatter 改动） |
+| 3 | AIGC metadata 兼容性预检 | <span class="tag t-ok">预留充分</span>：TeleAgent 注册时注入 AIGC 块——frontmatter 现长 659 字符，注入后仍在 1024 限内；quick_validate 允许 AIGC 键 |
+| 4 | 合并流程本体 | <span class="tag t-muted">不适用</span> | 该技能用于 baseline/local/upstream 三方合并——本 skill 无 marketplace 版本（TeleAgent 目录只有 55 行轻量版 frontend-design），无三方输入场景；已借用其聚类原则与 evidence/benefit/risk 清单格式 |
+
+<h2>三、安全扫描独立判定（skill-creator 第 8 步）</h2>
+
+| 发现 | 判定 | 依据 |
+|---|:---:|---|
+| <code>generator_template.js:133</code> 使用 <code>exec()</code>（LLM 深度分析被要求审查） | <span class="tag t-ok">误报</span> | 该 <code>exec</code> 是 JavaScript <code>RegExp.prototype.exec()</code>（正则匹配 hex 颜色字符串），非进程执行 API；全文件危险 API 全扫零命中（无 eval/new Function/fetch/child_process/fs 写删）——纯 p5.js 生成艺术模板 |
+| 11 条「子目录缺 SKILL.md」（.mimosa/references/scripts/…） | <span class="tag t-ok">结构性误报</span> | 规则引擎把 skill 的**资源子目录**当独立 skill 检查；skill 根有 SKILL.md ✓（且这正是 skill-creator 规定的 scripts/references/assets 组织方式） |
+| <code>tests/__pycache__</code> 残留 | <span class="tag t-ok">真问题→已清理</span> | 上轮清理漏网；三处排查，dev 与 .zcode 两处入回收站 |
+| 主机级发现（RDP 3389 开放 / 135/139/445/3306 端口 / GameViewer·VMware 服务 / 14 个计划任务） | <span class="tag t-muted">环境项·与 skill 无关</span> | 属于你主机自身的安全态势，不在本次 skill 审查范围；如需处置（防火墙限源/禁服务）属高敏感系统操作，建议你自行决策后另行安排 |
+
+<h2>四、需要你决策的结构性权衡（2 项）</h2>
+
+<h3>权衡 A：<code>version:</code> 字段——两套门禁打架</h3>
+<table>
+  <tr><th>方</th><th>立场</th></tr>
+  <tr><td>skill-creator / TeleAgent 技能规范</td><td><code>version</code> 非法键（允许集仅 AIGC/allowed-tools/create_source/description/description_cn/license/metadata/name/name_cn）——quick_validate 硬性报错</td></tr>
+  <tr><td>本 skill 自身 audit 门禁</td><td><b>要求</b> <code>version: X.Y.Z</code> 存在且三处一致（SKILL.md/evals.json/README 徽章）——删掉即 version-field 检查 FAIL</td></tr>
+</table>
+<p><b>本轮处置</b>：保留 version（当前部署位 .zcode/.agents 属 Claude Code 生态，version 是其版本治理真值源），如实登记冲突。<b>未来若要注册到 TeleAgent</b>：需把 version 迁入 <code>metadata</code> 块 + 同步修改 audit_integrity 的 version 正则 + 补契约测试（当前运行时缺 pytest，按纪律不盲改门禁脚本）——届时按此三步走。</p>
+
+<h3>权衡 B：README/version-log/RELEASE-NOTES——开发文档 vs 「禁杂讯」原则</h3>
+<p>skill-creator 明令 skill 目录不该有 README/CHANGELOG 类文件；但这个 skill 是<b>开发仓库形态</b>（CLAUDE.md 规则管理、audit 门禁依赖 README 徽章对账、版本三处同步机制就建立在这三个文件上）。两者都成立，取决于技能的**消费形态**：</p>
+<ul>
+  <li>维持现状（Claude Code 生态开发+部署）：三个文件是治理必需，保留 ✓（本轮结论）</li>
+  <li>转为 TeleAgent 标准发布技能：三个文件应剥离到 skill 目录外（仓库根），audit 的 version-field 检查需改为指向仓库外的徽章或改用 metadata——这是一次小型结构性重构，动前先跑契约测试</li>
+</ul>
+
+<h2>五、v2.22 候选清单（按优先级）</h2>
+<table>
+  <tr><th>#</th><th>事项</th><th>依据</th><th>量级</th></tr>
+  <tr><td class="num">1</td><td>review SKILL.md 瘦身 1534 → ≤500 行（沿 v2.20 对 design 的做法：19 维度详情指针化 references）</td><td>skill-creator 500 行红线 + 渐进披露</td><td>大（半天）</td></tr>
+  <tr><td class="num">2</td><td>research 700 → ≤500 行（「现有风格审计 / hallmark Study / 任意网站 Token 提取」三大低频块移 references 留指针）</td><td>同上（调研期驻留最久，收益最大）</td><td>中（2-3 小时）</td></tr>
+  <tr><td class="num">3</td><td>theme 641 / design 577 → ≤500（theme 的预设主题表 L59-330 是纯静态知识，可指针化）</td><td>同上</td><td>中</td></tr>
+  <tr><td class="num">4</td><td>权衡 A/B 决策落地（仅当确定发布 TeleAgent 时）</td><td>双门禁兼容</td><td>小（半天+契约测试）</td></tr>
+  <tr><td class="num">5</td><td>craft 层正向机检（v2.20 遗留：slop_scan 正向规则 + 判定表 + 契约测试，需 pytest 环境）</td><td>审查报告 P2</td><td>中</td></tr>
+</table>
+
+<h2>六、验证快照</h2>
+<ul>
+  <li><b>audit_integrity：42 项 PASS × 3 位置</b>（frontmatter 659 字符 &lt; 1024，六字段齐备）</li>
+  <li><b>quick_validate：剩余唯一冲突项 = version 键</b>（权衡 A，已登记；name_cn/description_cn 修复后不再报缺失）</li>
+  <li><b>teleai_claw_scan：skill 侧零真实风险</b>（1 误报判定 + 2 缓存已清；扫描工具依赖 yaml 模块按环境纪律装在 <code>.temp</code> 临时目录，未动全局环境）</li>
+  <li><b>三处部署位字节级零差异</b>（含本轮 frontmatter 与缓存清理）</li>
+</ul>
+
+<blockquote>三份报告构成完整链路：全面审查报告（诊断两大症状）→ v2.20.0 执行报告（调研重构/瘦身/死引用）→ v2.21.0 执行报告（相位化/播报协议）→ <b>本报告（外部双技能标准审计：规范化补齐 + 安全体检 + 发布权衡）</b>。skill 当前状态：机制完整、验证全绿、距「标准 TeleAgent 技能」仅差权衡 A/B 的决策。</blockquote>
+
+<p class="footnote">执行：TeleAgent · 2026-11-18 · 审查框架：@技能孵化器（skill-creator 有效性标准 + quick_validate + 安全扫描流程）与 @技能智能合并助手（skill-merger 功能变更单元聚类与一致性方法论；其三方合并/回滚流程经核实不适用于本 skill 的无广场版本场景）· 本轮改动：SKILL.md frontmatter（3 处同步）+ 缓存清理（2 处）· 未改动任何门禁脚本。</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[sfd] v2.16.0 unslop 集成与素材层（详见 version-log 与 docs/super-frontend-design-unslop集成与素材层方案书.md）
+
+- SKILL.md §3.6.1 新增「去 slop 改造」子模式（第三种重构意图：不换身份逐层去 AI 味）
+  ——审计先行 + 诚实条款（已达标就明说只给小改）+ 九层固定修复顺序
+  （spacing→color→icons→copy→type→layout→details→visuals→motion，每层挂对应门禁）
+  + 视觉方向四要素从产品推导（character/world/高光时刻/签名，与签名契约联动）；
+  机制借鉴 heydamir/unslop（CC BY 4.0 致谢）；research 审计模式增去 slop 变体
+- inspiration-sources.md：§4 新增「元素级交互/动效」浏览行（lucianlabs.dev/en/uxui-prompt
+  ——200 界面元素+200 动画，编号引用，自带 lucian-uxui skill）+ 素材扩充（3D spline/
+  纹理 ambientcg·texturelabs/插画 manypixels·open-peeps·humaaans/视频 mixkit/
+  元目录 toools.design·freestuff.dev·freedesignresources.net）+ §5 回流映射新增
+  「元素编号」接法（--ux-* 变量映射语义 Token）
+- saturated-lanes.md 新增元赛道 #4：反 slop 风"高级感公式"自身过饱和
+  （grain+duotone+编辑衬线组合成新默认脸）——禁不经推导全套套用；
+  media-craft.md §2 加对应饱和警告
+- mcp-integration.md §7 生态入口更新：unslop（致谢）/hallmark（上游致谢）/
+  lucian-uxui/anti-slop 主题页
+- evals 51 → 54（v216-001 去 slop 改造 / v216-002 元素库回流 / v216-003 元赛道检查）
+- 验证：audit 50 项双位 PASS；8 套契约测试全绿；mutation 红队全部检出；
+  安装副本 diff 零差异；版本 2.15.0 → 2.16.0 三处同步

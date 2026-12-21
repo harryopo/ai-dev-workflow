@@ -1,0 +1,19 @@
+[待评审] super-frontend-design「SKILL.md 瘦身」评估与方案——逐节审计（773 行，30-35K token）
+
+一、审计结论：可省 175-200 行（23-26%），token 降至约 25K
+1. 删 §9 快速参考全节（734-773）——与 §2 路由逐行重复，零 audit 依赖
+2. §6 索引两列化——保留路径列（index-completeness 必需），删描述/场景列；
+   主题表（567-580）下沉 themes.md 留指针
+3. 删 §1 合并来源表（82-99）——纯版本演进史，违反 CLAUDE.md §10 精神；
+   删 §0 正反例（51-71）——与 §2 重复
+4. §3 工作流压缩——六阶段详情收为每阶段一行（真值源在 subskills），
+   快速通道/串联并入 §2，§3.5 收为指针（保留"5 轮"字样，round_consistency 对账）
+5. §4 压缩——去 AI 味 10 条收为指针（库内已四重重复），
+   风格列表指向 styles-catalog；同步改 §7.1 的"SKILL.md §4"来源引用
+
+二、断链风险（不可下沉硬接线）：
+§7.2 pass-data 契约（全库唯一）/ §7.5 冲突裁决（design:354 硬引用）/
+「N 道门禁」声明（gate_inventory 对账）/「5 轮」措辞（round_consistency）/
+§6 路径列（index-completeness + gate 脚本索引）/ 术语表 §7.1 / §0 禁令 / frontmatter
+
+三、实施方式：五条一次做完 = v2.16.1；每条后跑 audit 50 项确认，收尾跑 8 套件 + mutation + 双位同步

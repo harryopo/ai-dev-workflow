@@ -1,0 +1,31 @@
+[sfd] v2.15.0 参考生态与媒体层：灵感站双层化 + 组件库 +8 + 落地页解剖 + 媒体手法 + MCP 通道总表
+
+调研基础：本地 6 skill 资产盘点 + sfd 四话题缺口精查（附行号）+ 3 路外部检索；
+方案书 docs/super-frontend-design-参考生态与媒体层方案书.md（用户批准后实施）。
+
+- 灵感站地图双层化（inspiration-sources.md 重写）：§0 动态搜索优先（三层检索式
+  模板 + WebFetch 验证 + 清单回流，静态清单降级为种子）；§4 用户浏览目录（11 类
+  意图种子表：组件级/整页区块/整页气质/真实产品/图标/素材/图案/样机/主题/字体/
+  元目录）；§5 回流映射（URL/截图/组件名/整站/字体图标配色各怎么接）；
+  agent 层补 Figma Community/站酷/即时设计/UI8/Landingfolio + Dribbble 低噪检索式；
+  §6 本地实物参考（awesome-design-html 26 个品牌可渲染 HTML）
+- 组件目录扩容：索引 +8（Base UI/Radix/Headless UI/Park UI/Origin UI/
+  shadcnblocks/Mantine/Untitled UI React）+ 选库三路线说明（headless /
+  batteries-included / block 层）+ 接入速查 +2（Base UI/Mantine）
+- 新增 references/enterprise-landing-anatomy.md：企业级宣传落地页解剖——十段
+  主流结构（信任桥/企业合规条）+ 社会证明七型类型学与放置规则 + 企业特化
+  （采购链角色/ROI 论证/demo 表单纪律）+ §5 审查清单；与 admin-enterprise 划界
+- 新增 references/media-craft.md：媒体嵌入手法——背景视频规范（10-30s 循环静音/
+  poster/CSS overlay 层/三降级）+ 图片处理库（duotone/grain/遮罩/混合模式/
+  截图精致化）+ 性能纪律（AVIF/fetchpriority/CLS）+ AI 配图通道（seedream CLI
+  接入规范与提示词模板，ARK_API_KEY 未配置时可选通道，禁占位 CDN 顶替）+
+  图标体系 + lightbox 克制原则
+- mcp-integration.md 升级为 MCP 与可调用通道总表：验证状态列（4 个 MCP 全标
+  "未验证"——诚实纪律）+ Figma 完整消费流程并入 + 旁路工具小节（seedream/
+  site-cloner/web-artifacts-builder）+ 开源 skill 生态入口
+- 接线：research 搜索区（动态搜索优先+浏览菜单触发）、design Part 2（media-craft
+  引用）、review §0（营销落地页对照指引）、SKILL.md §6 索引 +2 行
+- evals 47 → 51（v215-001 浏览目录 / v215-002 企业落地页 / v215-003 背景视频 /
+  v215-004 AI 配图）
+- 验证：audit 50 项双位 PASS；8 套契约测试全绿；mutation 红队全部检出；
+  安装副本 diff 零差异；版本 2.14.1 → 2.15.0 三处同步

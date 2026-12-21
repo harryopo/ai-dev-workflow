@@ -1,0 +1,35 @@
+[sfd] v2.13.1 + v2.14.0 + v2.14.1 三版合并提交
+
+v2.13.1 契约门禁自欺洞收口（三洞均探针实证后修）：
+- state_check 声明不得给自己作证（no-permission 裸子串证据模式被声明标记自匹配，
+  零实现也 PASS）→ strip_markers() 证据搜索前剥声明标记
+- signature_check 删 # 歧义源（与 CSS id 选择器 #signature:hover 同形，扫描范围
+  无一种文件用 # 行注释）+ 删死代码 <!-- 备选，行式标记只认行首 //
+- composition/state_check 注释示例不当真（HTML 注释里的六要素示例 → fields=6
+  过闸、三态示例零实现过闸）→ CSS 形式标记与 stamp 改在剥 HTML 注释后搜，
+  state 证据搜索同步剥注释
+- test_state 20→26 / test_signature 17→20 / test_composition 20→22
+
+v2.14.0 灵感与素材层：
+- references/inspiration-sources.md 灵感站地图（整页灵感 9 站 + 交互实录 3 站，
+  定位/检索式/解构要点，挂参考距离分级与饱和赛道回程检查；Dribbble 概念稿降权；
+  research 搜索首选入口切换）
+- component-block-catalog 扩 8 库（HeroUI/daisyUI/Tremor/Preline/Flowbite/
+  Motion Primitives/ReactBits/Launch UI）+ 场景→库决策树（一个基础件库原则）
+  + Top 库接入速查（install + Token 映射）
+- references/craft-polish.md 工艺手册（色彩压注三策略 / display 字体打法配
+  canvas-fonts 实名 / 间距反均匀 / 动效打磨 / 一眼惊艳终检）；挂 design Step5
+  前自检与 refine /polish；不新增机检
+- evals 44 → 47
+
+v2.14.1 dogfood 回流收口：
+- state_check 声明必填语义收紧（方案 A）：新规则 state-declared-absent——有实现
+  证据而零声明在独立调用下也判 hard（原只 warn，与"必填项"文案矛盾）；static
+  豁免不变；test_state 26 → 27
+- audit 裁判盲区修复：check_counts/check_subskill_claims/check_denominators/
+  check_cross_claims 四处数据集文件缺失时静默跳过 → 统一判 dataset-missing
+  硬失败；mutation +1 用例（删 slop-test.md 必被抓）
+- random_draw 清死导入；SKILL.md 的 audit_gate_red 用例数声称改为指向文件
+
+验证：audit 50 项双位 PASS；8 套契约测试全绿；mutation 红队全部检出；
+安装副本 diff 零差异；版本三处同步至 2.14.1

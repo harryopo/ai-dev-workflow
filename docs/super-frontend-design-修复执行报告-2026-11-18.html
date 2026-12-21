@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 修复执行报告 · v2.20.0 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+    font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:34px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:48px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-muted{color:var(--muted)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  .delta{color:var(--ok);font-family:var(--font-mono);font-size:12px;white-space:nowrap}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Fix Execution · v2.19.0 → v2.20.0</div>
+    <h1>super-frontend-design 修复执行报告</h1>
+    <div class="sub">依据《全面审查报告（2026-11-18）》P0/P1/P2 路线全量实施 · 执行日期 2026-11-18 · 门禁验证三处全绿</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结果一句话</h2>
+<p class="lead">审查报告定位的两大症状全部完成修复并落地验证：**调研从「5 轮 15+5 个抽象问答」重构为「3 轮：两轮问事实 + 一轮选方向卡」**，审美决策交还 AI 推导；**执行带宽通过 design 子技能 70% 瘦身 + 加载预算制度 + 死引用修复**显著释放。九道门禁脚本与判定表零改动（不触发契约测试重跑条件），audit 自检 42 项在开发位与两处安装位全部 PASS，安装副本与源码零差异。</p>
+
+<div class="summary-box">
+  <div class="big">验证快照（2026-11-18 实测）</div>
+  <ul>
+    <li><b>audit_integrity：42 项 PASS × 3 个位置</b>（开发位 + .zcode 安装位 + .agents 安装位），0 findings</li>
+    <li><b>门禁脚本零改动</b>：gates.json / slop-table.json / 全部 .py 未动——按 skill 自身纪律不触发契约测试重跑条件；pytest 因当前运行时缺模块未跑（与基线一致，audit 已覆盖结构对账）</li>
+    <li><b>版本三处同步</b>：SKILL.md frontmatter / evals.json / README 徽章 = 2.20.0</li>
+    <li><b>旧口径零残留</b>：指令文件中「5 轮 / 15 维度」声明已全部对齐新口径（round-count 门禁对账通过）</li>
+    <li><b>缓存清理</b>：三处 .pytest_cache / __pycache__ 已入回收站</li>
+  </ul>
+</div>
+
+<h2>一、修复明细（症状 → 根因 → 修复）</h2>
+
+<h3>症状二「调研没有大用」的修复（P0 全部落地）</h3>
+<table>
+  <tr><th>#</th><th>根因（审查报告）</th><th>修复动作</th><th>落地文件</th></tr>
+  <tr><td class="num">1</td><td>15 维度里 11 个是用户答不了的审美抽象</td><td>事实六问必答（场景类型 / <b>页面清单与真实内容（新增核心事实题）</b> / 参考 / 反参考与禁忌 / 技术栈 / 签名线索）；审美 11 维度改 <b>AI 推导</b>并标 <code>[推导]</code></td><td>research 重写</td></tr>
+  <tr><td class="num">2</td><td>双问卷、品牌人格两套不兼容词表</td><td>design-context Discovery Interview 整节删除 → 「从 Design Brief 派生」表；品牌人格统一 14 型词表并写入术语表禁令</td><td>design-context、主 SKILL §7.1</td></tr>
+  <tr><td class="num">3</td><td>调研无回报时刻（B 端无方向发散）</td><td><b>第 3 轮全场景方向卡</b>：2–3 张（真实 hex + 字体对 + 布局 + 签名 + 诚实取舍），B 端差异轴 = 布局密度取向；差异硬门沿用</td><td>research 第 3 轮、creative §0.5</td></tr>
+  <tr><td class="num">4</td><td>无记忆铁律误伤项目级复用</td><td>项目根有 DESIGN.md → <b>单问题确认</b>（沿用/局部变化/推翻）；design 交付后<b>固化询问</b>（固化闭环）；同会话第二任务只确认场景与增量</td><td>research「项目级复用」、主 SKILL、design Step 6</td></tr>
+  <tr><td class="num">5</td><td>因果链衰减，数据不影响产出</td><td>evals 新增 <b>v220-001 差异度红队</b>：同 Brief 仅换品牌人格，两组产出必须至少 2 项显著不同——把「调研有没有用」变成可判定的验收项</td><td>evals.json（63→67）</td></tr>
+</table>
+
+<h3>症状一「发挥不出全部实力」的修复（P0-4 + P1 全部落地）</h3>
+<table>
+  <tr><th>#</th><th>根因（审查报告）</th><th>修复动作</th><th>落地文件</th></tr>
+  <tr><td class="num">1</td><td>指令负载超带宽（design 1,934 行百科全书）</td><td>design SKILL.md <b>1,934 → 574 行（-70%）</b>：52 风格全表 / 161 色板类别表 / 57 字体对全表 / 99 UX 全表 / 25 图表全表 / 14 栈详情 / shadcn 全量用法全部指针化 references；三大契约（签名/构图/状态）与 Step 0–6 工作流全文保留</td><td>design 重写</td></tr>
+  <tr><td class="num">2</td><td>叠加式加载</td><td><b>加载预算制度</b>（主 SKILL §5）：串联只保留当前阶段 SKILL.md，上游结论走 pass-data；references 经 <code>scripts/search.py</code> 按需检索即用即弃；中间阶段关键项自查 + 完整 review 终点统一一次</td><td>主 SKILL §5、§8</td></tr>
+  <tr><td class="num">3</td><td>死引用：旗标式 CLI 不存在</td><td><code>--design-system saas</code> → <code>python scripts/search.py design-system saas</code>（实测接口，Part 10 全节改写为真实 CLI 用法）</td><td>design Part 10 / Step 2</td></tr>
+  <tr><td class="num">4</td><td>死引用：设计期外网 WebFetch</td><td>Part 9 外网指南获取 → 本地 <code>references/ux-guidelines.md</code>（无网络依赖）</td><td>design Part 9</td></tr>
+  <tr><td class="num">5</td><td>死引用：shadcn npx CLI</td><td>标注环境限制 + 手工降级路径（按官方源码复制组件）</td><td>design Part 8</td></tr>
+  <tr><td class="num">6</td><td>搜索静默失败</td><td><b>诚实降级纪律</b>：搜索/抓取失败必须如实报告并降级内置参考；事实六问与方向卡不依赖外网</td><td>research「全网搜索」</td></tr>
+  <tr><td class="num">7</td><td>跨运行时工具名断裂</td><td><b>运行时工具映射</b>：AskUserQuestion→question / WebSearch→online_search / WebFetch→webfetch / Bash→powershell；无选择类工具时纯文本列选项请用户作答，禁自问自答</td><td>主 SKILL「调用方式」</td></tr>
+  <tr><td class="num">8</td><td>合并来源死内容</td><td>theme Anthropic 品牌节 → 通用品牌资产 Token 映射规范（品牌色/字体/logo 净空/可访问性优先）</td><td>theme §3</td></tr>
+</table>
+
+<h2>二、数字对比</h2>
+<table>
+  <tr><th>指标</th><th class="num">修复前</th><th class="num">修复后</th><th class="num">变化</th></tr>
+  <tr><td>用户作答负担（新设计任务）</td><td class="num">5 轮 ≈ 17-18 问 + design-context 再问 5 问</td><td class="num">3 轮 = 6 事实问 + 1 方向卡选择</td><td class="num"><span class="delta">-70% 作答量</span></td></tr>
+  <tr><td>用户作答负担（同项目第二任务）</td><td class="num">全量重问</td><td class="num">1 问确认</td><td class="num"><span class="delta">-94%</span></td></tr>
+  <tr><td>design 子技能（执行热区）</td><td class="num">1,934 行 / 93 KB</td><td class="num">574 行 / 29 KB</td><td class="num"><span class="delta">-70%</span></td></tr>
+  <tr><td>research 子技能</td><td class="num">906 行</td><td class="num">644 行</td><td class="num"><span class="delta">-29%</span></td></tr>
+  <tr><td>主链指令总量（research→design）</td><td class="num">≈4,400 行</td><td class="num">≈2,600 行</td><td class="num"><span class="delta">-41%</span></td></tr>
+  <tr><td>单任务实际驻留上下文</td><td class="num">六阶段全量叠加</td><td class="num">当前阶段 + pass-data 结论</td><td class="num"><span class="delta">按需检索</span></td></tr>
+  <tr><td>指令层总行数（主+10子技能）</td><td class="num">6,448 行</td><td class="num">4,079 行</td><td class="num"><span class="delta">-37%</span></td></tr>
+  <tr><td>evals 评测集</td><td class="num">63 条</td><td class="num">67 条（含差异度红队）</td><td class="num"><span class="delta">+4</span></td></tr>
+  <tr><td>audit 检查项</td><td class="num">41 PASS</td><td class="num">42 PASS（×3 位置）</td><td class="num"><span class="delta">+1</span></td></tr>
+</table>
+<p class="footnote">估算口径：主链 = research + design-context + creative + theme + design 五个子技能行数之和。指令层总量含未改动的 animate/critique/refine/learn/review。</p>
+
+<h2>三、用户可感知的行为变化</h2>
+<table>
+  <tr><th>场景</th><th>修复前</th><th>修复后</th></tr>
+  <tr><td>说「帮我做个官网」</td><td>被问品牌人格/情绪板/动效节奏等 17+ 个抽象问题 → 等待 → 得到方案</td><td>被问 6 个事实问题（要哪些页面？文案数据在哪？）→ 看 2–3 张<b>带真实色值和字体的方向卡</b>选一张 → 得到方案</td></tr>
+  <tr><td>同项目加第二个页面</td><td>重新走一遍全量问卷</td><td>检测到 DESIGN.md → 1 问确认（沿用/变化）→ 直接设计</td></tr>
+  <tr><td>说「随便设计」</td><td>默选保守方案（安全蓝+居中 Hero）</td><td>对方向卡跑 <code>random_draw.py</code> 外部抽签并回传，可否决重来</td></tr>
+  <tr><td>Dribbble 被拦截时</td><td>静默跳过搜索，装作完成调研</td><td>如实报告「被拦截，降级为内置参考」后继续——调研结论不受影响</td></tr>
+  <tr><td>design 执行时</td><td>撞上不存在的 <code>--design-system</code> CLI → 静默降级；百科条目稀释注意力</td><td>检索走实测可用的 <code>search.py</code>；上下文只有当前阶段流程 + 按需知识</td></tr>
+</table>
+
+<h2>四、门禁一致性保障（本次改动的风险控制）</h2>
+<ul>
+  <li><b>needle 全保留</b>：签名线索 / signature-candidates / random_draw.py / interaction-complexity / selected-direction / 签名落地 / 构图契约落地 / focus-hierarchy / 状态契约落地 / static / 方向发散 / 签名识别符 / 签名专属 Token——audit phase2-5 接线检查全过</li>
+  <li><b>轮次对账</b>：research 现有第 1/2/3 轮，全库「N 轮」声明同步为 3 轮（round-count 检查通过）</li>
+  <li><b>政策措辞</b>：policy.json 的 9 条政策 prose 命中数全部达标（修复了 2 处措辞误撞：单轮确认 / 方向卡 hex 表述）</li>
+  <li><b>数字口径</b>：Slop Test 56 / 判定表 30 / 九道门禁声明全部原样保留</li>
+  <li><b>CLAUDE.md §10 纯净原则</b>：SKILL.md 未引入版本演进史标注，版本记录全部走 version-log / RELEASE-NOTES</li>
+</ul>
+
+<h2>五、遗留项（下版候选，已在 RELEASE-NOTES 登记）</h2>
+<table>
+  <tr><th>项</th><th>状态</th><th>原因</th></tr>
+  <tr><td>craft 层正向机检（display 字体存在 / 色相压注声明 / 间距节奏非均匀）</td><td><span class="tag t-warn">推迟</span></td><td>需改 slop-table.json + slop_scan.py + 契约测试；当前运行时缺 pytest 无法按纪律跑测试验证，不盲改门禁脚本</td></tr>
+  <tr><td>review SKILL.md 瘦身（1,534 行）</td><td><span class="tag t-muted">推迟</span></td><td>其 19 维度大多为原创量化判据（非重复摘要），且审查发生在终点一次——优先级低于 design 热区；待 dogfood 反馈再定裁剪边界</td></tr>
+  <tr><td>git 提交</td><td><span class="tag t-muted">未做</span></td><td>工作区 Mimosa 门禁 + 显式路径提交纪律；改动已在三处生效，提交可随时补做</td></tr>
+</table>
+
+<blockquote>下一步建议：用一个真实设计任务跑一遍 v2.20.0（dogfood）——重点体验「3 轮调研 + 方向卡」与「同项目第二任务 1 问确认」两个新行为；若手感达标，差异度红队 eval（v220-001 对照组）可扩为常态回归。</blockquote>
+
+<p class="footnote">执行：TeleAgent · 2026-11-18 · 改动范围：开发源码 + 两处安装副本（.zcode / .agents）共 10 个文件 · 佐证：audit 42 项 × 3 位置 PASS、evals JSON 语法校验 67 条、旧口径 grep 零残留、安装副本字节级零差异。前置诊断见《super-frontend-design-全面审查报告-2026-11-18.html》。</p>
+
+</div>
+</body>
+</html>

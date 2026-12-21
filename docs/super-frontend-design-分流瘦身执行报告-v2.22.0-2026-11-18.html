@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design v2.22.0 分流瘦身执行报告 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+    font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:33px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:46px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:16.5px;margin:24px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  .delta{color:var(--ok);font-family:var(--font-mono);font-size:12px;white-space:nowrap}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Slimming Execution · v2.21.0 → v2.22.0</div>
+    <h1>super-frontend-design 分流瘦身执行报告</h1>
+    <div class="sub">执行原则：决策智能留主文件 · 数据与判据分流参考库 · 每个分流点带索引 · 质量优先 · 行数为 LF 精确计数 · 2026-11-18</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结果一句话</h2>
+<p class="lead">四个超标文件全部完成**分流式瘦身**（非删减式）：review 1534→<b>493</b>、research 895→<b>499</b>、theme 791→<b>320</b> 均过 500 红线；design 787→<b>630</b>（累计自 1934 行降 67%——止步于此是**质量决策**：三大契约与全部红线/路由为不可再分的执行智能）。所有迁移内容**逐字进参考库**（新建 3 个带目录的 reference 文件共 1451 行），每个分流点写明「何时读 + 能读到什么」——AI 读完主文件即得完整路线图，细节按索引精准加载。期间发现并修正了 v2.20/v2.21 报告的**行数度量误差**（Measure-Object 对 LF 文件系统性偏低约 20%），本版起统一 LF 换行符计数。</p>
+
+<div class="summary-box">
+  <div class="big">验证快照（2026-11-18 实测）</div>
+  <ul>
+    <li><b>audit_integrity：42 项 PASS × 3 位置</b>（开发位 + .zcode + .agents），0 findings；安装副本字节级零差异</li>
+    <li><b>门禁 needle 全保留</b>：签名/构图/状态契约、二阶反射、签名可识别性、灵魂验证问题、random_draw.py、interaction-complexity、3 轮口径、layer-sum 报告模板——phase2–5 接线检查全过</li>
+    <li><b>evals 73 条</b>（+3：v222 渐进披露红队——review 维度分流 / research 协议分流 / theme 预设分流），JSON 语法合法；版本三处同步 2.22.0</li>
+    <li><b>门禁脚本 / 判定表 / gates.json 零改动</b>——不触发契约测试重跑条件</li>
+  </ul>
+</div>
+
+<h2>一、分流总账（LF 精确计数）</h2>
+<table>
+  <tr><th>文件</th><th class="num">前</th><th class="num">后</th><th class="num">降幅</th><th>分流去向（逐字迁移）</th><th>主文件保留（决策智能）</th></tr>
+  <tr><td>review</td><td class="num">1534</td><td class="num"><b>493</b></td><td class="num"><span class="delta">-68%</span></td><td>2.1–2.15 维度详情 → <code>references/review-dimensions.md</code>（758 行带目录）；2.16 T 表 → typography.md（要点速记留主文件）</td><td>19 个紧凑维度标题（红线+指针）、灵魂检查 14 项与四个展开（needle 全在）、0.5/0.6 硬检查、2.17/2.18/2.19 脚本驱动维度全文（layer-sum 模板原样）、报告格式、返修闭环</td></tr>
+  <tr><td>research</td><td class="num">895</td><td class="num"><b>499</b></td><td class="num"><span class="delta">-44%</span></td><td>搜索源 16 站点表/禁搜表/方法论源表、Token 提取流程、Study Verb、解构四步、跨领域表、审计四步、Brief 模板、DESIGN.md 九段映射、动效映射 → <code>references/research-protocols.md</code>（427 行 8 节带目录）</td><td>Phase A/B/C 全流程、铁律 1–7、推导规则、播报模板、参考距离分级、形态表、产出不变量与硬约束</td></tr>
+  <tr><td>theme</td><td class="num">791</td><td class="num"><b>320</b></td><td class="num"><span class="delta">-60%</span></td><td>10 预设主题全规格 → <code>references/theme-presets.md</code>（266 行带名索引）；三层 Token CSS 示例/暗色/命名 → 与既有 <code>references/design-tokens.md</code>（1270 行全量库）去重</td><td>使用纪律（反安全默认五条）、人格→UI 映射依赖、签名专属 Token 流程（§6 全保留）</td></tr>
+  <tr><td>design</td><td class="num">787</td><td class="num"><b>630</b></td><td class="num"><span class="delta">-20%<br>累计-67%</span></td><td>动效选择表→gsap-guide §1；Block 表→component-block-catalog；Macrostructure 路由表→macrostructures.md 自带路由表；构图/状态契约判据详表→composition/state-contract；软件表→professional-software</td><td>三大契约触发表+硬约束+自检、Step 0–6 全序列、红线与速查表、App UI 人格映射表</td></tr>
+</table>
+<p class="footnote">新建参考文件合计 1451 行（758+427+266），全部带目录表与「何时读」标注；主 SKILL.md §6 索引 +3 行（check_index_completeness 对账通过）。设计主文件 616 行（路由+播报协议+索引表，非本次瘦身目标文件）。</p>
+
+<h2>二、质量不降的六道保障</h2>
+<table>
+  <tr><th>#</th><th>保障</th><th>落实</th></tr>
+  <tr><td class="num">1</td><td><b>分流 ≠ 删除</b></td><td>所有迁移内容逐字进参考库，无压缩改写——判据、量化标准、CSS 示例、站点表一个不丢</td></tr>
+  <tr><td class="num">2</td><td><b>每个分流点带索引</b></td><td>主文件每处写明「何时读 + 能读到什么」：如 review 2.1「层次（标题正文比 ≥ 1.5:1、首屏唯一焦点）…完整判据 → review-dimensions.md §1」——红线留在主文件，细节按索引取</td></tr>
+  <tr><td class="num">3</td><td><b>目录表规范</b></td><td>三个新参考文件均按 skill-creator 规范（&gt;100 行须带 TOC）在顶部带目录表，AI 预览即知全貌</td></tr>
+  <tr><td class="num">4</td><td><b>needle 逐项核对</b></td><td>签名落地/构图契约落地/focus-hierarchy/状态契约落地/static/二阶反射/签名可识别性/灵魂验证问题/random_draw.py/signature-candidates——audit phase2–5 接线 42 项全过</td></tr>
+  <tr><td class="num">5</td><td><b>数字口径不动</b></td><td>19 维度声明与标题数对账、56 条 Slop Test 层加总、30 条规则、九道门禁、policy 措辞命中数——全部原样过 audit 对账（修了两处措辞误撞：≤200KB 邻接字体 / ≤75ch 邻接字体）</td></tr>
+  <tr><td class="num">6</td><td><b>红队可验证</b></td><td>evals +3 条渐进披露红队（v222-001/002/003）：验证「因详情分流而跳过维度」「因协议分流而直接猜 Token」「不读 presets 凭记忆报色值」等回归行为</td></tr>
+</table>
+
+<h2>三、design 止步 630 行的诚实说明</h2>
+<p>design 的 630 行构成：执行前置 47 + Part 1 艺术方向（落地页规则/图像/文案/动效/反模式/App UI 14 人格映射表）约 148 + Part 2–10 红线与速查表约 180 + Part 11–13 模式指针约 40 + Part 14 工作流（三契约 + Step 0–6 全序列）约 150。这些是<b>生成时刻的执行智能</b>——契约触发表、红线速查、工作流步骤在写代码的当下必须就在上下文里，移走意味着「写代码时缺判据」。按用户「不要降低质量」的硬约束，500 红线在此为质量让步；累计 1934→630 已降 67%，且静态知识（风格表/色板/字体表/图表/栈详情）早在 v2.20 已全部指针化。</p>
+
+<h2>四、度量误差修正（本版顺带的诚信修复）</h2>
+<p>执行中发现 v2.20/v2.21 报告的行数（design 574、review 389、research 476 等）为度量工具误差——<code>Get-Content | Measure-Object -Line</code> 对 LF-only 换行文件系统性偏低约 20%，导致此前「design 已达 574 行」实为 787。本版统一改用 LF 换行符直接计数，README/version-log/RELEASE-NOTES 历史条目已同步修正。教训：瘦身工作的验收必须绑定可靠度量。</p>
+
+<h2>五、渐进披露后的运行形态</h2>
+<div class="summary-box">
+  <div class="big">AI 读完主文件后拿到的（以 review 为例）</div>
+  <ul>
+    <li>19 个维度每个的<b>红线速记</b>（对比度 ≥ 4.5:1、字号比 ≥ 1.5:1、触摸目标 44pt…）——够做快速判定</li>
+    <li>灵魂检查 14 项与四个展开的<b>完整判定方法</b>——设计灵魂追溯是 review 的差异化核心，全文保留</li>
+    <li>脚本驱动维度的<b>命令行速查</b>（slop_scan/token_lint/render_probe/state_check…）——真跑不心算</li>
+    <li>细节需求出现时按索引读 <code>review-dimensions.md</code> 对应小节——<b>按需加载，即用即弃</b>（加载预算制度）</li>
+  </ul>
+</div>
+
+<h2>六、遗留项</h2>
+<table>
+  <tr><th>项</th><th>状态</th><th>说明</th></tr>
+  <tr><td>design 630 &gt; 500</td><td><span class="tag t-warn">质量让步</span></td><td>三契约+红线为不可再分执行智能；若未来强制 500，需接受「写码时判据按需加载」的体验折损——不建议</td></tr>
+  <tr><td>主 SKILL.md 616 行</td><td><span class="tag t-warn">未瘦身</span></td><td>非本轮目标；其主体是路由表 + 播报协议 + 80 行参考索引（audit 强制要求索引齐全）</td></tr>
+  <tr><td>craft 正向机检 / git 提交</td><td><span class="tag t-warn">延续</span></td><td>同 v2.20 起登记的遗留项（缺 pytest 不盲改门禁 / 显式路径提交纪律）</td></tr>
+</table>
+
+<blockquote>至此五版演进链完整：全面审查（诊断两大症状）→ v2.20（调研重构 + 首轮瘦身 + 死引用修复）→ v2.21（相位化 + 播报协议）→ 双技能审计（规范化补齐 + 安全体检）→ <b>v2.22（渐进披露分流瘦身：4 文件达标 3 个、新建 3 个带索引参考库、needle 与数字口径全绿、度量方法修正）</b>。建议下一步：真实设计任务 dogfood——重点验证「主文件红线够用、细节按索引可取」的加载体验。</blockquote>
+
+<p class="footnote">执行：TeleAgent · 2026-11-18 · 改动：开发源码 + 两处安装副本共 12 个文件（含 3 个新建参考库）· 佐证：audit 42 项 × 3 位置 PASS、evals JSON 73 条合法、三处字节级零差异、行数全部 LF 精确计数复核。</p>
+
+</div>
+</body>
+</html>

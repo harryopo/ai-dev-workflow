@@ -1,0 +1,39 @@
+[sfd] v2.16.0 + v2.16.1 两版合并提交：unslop 集成与素材层 + SKILL.md 瘦身
+
+== v2.16.0 unslop 集成与素材层 ==
+
+- 灵感站地图双层化（inspiration-sources.md 重写）：§0 动态搜索优先（三层检索式
+  模板 + WebFetch 验证 + 清单回流，静态清单降级为种子）；§4 用户浏览目录（11 类
+  意图种子表）；§5 回流映射（URL/截图/组件名/整站/字体图标配色各怎么接）；
+  agent 层补 Figma Community/站酷/即时设计/UI8/Landingfolio
+- 组件目录扩容：索引 +8（Base UI/Radix/Headless UI/Park UI/Origin UI/
+  shadcnblocks/Mantine/Untitled UI React）+ 选库三路线说明 + 接入速查 +2
+- 新增 references/enterprise-landing-anatomy.md：企业级宣传落地页解剖——十段
+  主流结构（信任桥/企业合规条）+ 社会证明七型类型学 + 企业特化 + 审查清单
+- 新增 references/media-craft.md：媒体嵌入手法——背景视频规范 + 图片处理库
+  （duotone/grain/遮罩/混合模式/截图精致化）+ 性能纪律 + AI 配图通道
+  （seedream CLI，ARK_API_KEY 未配置时可选通道，禁占位 CDN 顶替）+ 图标体系
+- mcp-integration.md 升级为 MCP 与可调用通道总表：验证状态列（4 个 MCP 全标
+  "未验证"）+ Figma 完整消费流程并入 + 旁路工具小节 + 开源 skill 生态入口
+- 接线：research 搜索区 + design Part 2 + review §0 营销页对照 + SKILL.md 索引
+- evals 47 → 51
+
+== v2.16.1 SKILL.md 瘦身（773 → 562 行，token 约 -25%）==
+
+- 删 §9 快速参考全节（与 §2 路由逐行重复）
+- §6 索引两列化（保留路径列与场景列——index-completeness 与 gate_inventory
+  硬依赖）；预设主题表下沉 references/themes.md（路径引用随迁防 orphan）
+- 删 §1 合并来源表（纯版本演进史，CLAUDE.md §10 精神）与 §0 正反例
+- §3 工作流压缩：六阶段详情收为单行接线（保留方向发散/56·30 口径等全部接线
+  短语），快速通道/串联表并入 design 硬性前置
+- §4 压缩：方向清单指向 styles-catalog、Token 收摘要指向 design-tokens
+  （§7.1 来源同步）、反模式与去 AI 味收为指针；可访问性底线表保留
+  （wcag 政策 prose min_hits 依赖）
+- 副作用：audit 检查项 50 → 41（描述列数字对账对象随瘦身消失，非覆盖回归）
+- 红队锚点第三次随内容迁移：stale-rule-table-count 注入目标迁至 review SKILL.md
+
+== 验证 ==
+
+audit 41 项双位 PASS；8 套契约测试全绿；mutation 红队全部检出；
+安装副本 diff 零差异；版本 2.15.0 → 2.16.0 → 2.16.1
+（SKILL.md frontmatter / evals.json / README 徽章三处同步）

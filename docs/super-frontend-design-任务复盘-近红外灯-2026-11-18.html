@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 任务复盘 · 近红外灯假设测试 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:33px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:46px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:16.5px;margin:24px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  td.num{font-family:var(--font-mono);color:var(--accent);white-space:nowrap}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--accent)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Dogfood Retrospective · v2.23.0 首次真实任务测试</div>
+    <h1>super-frontend-design 任务复盘报告</h1>
+    <div class="sub">测试场景：近红外灯 3D 旋转滚动叙事落地页（用户假设测试）· 2026-11-18 · 任务已按用户指令终止并归档</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、总评</h2>
+<p class="lead">这次假设测试对 skill 的价值很大：<b>v2.20–v2.23 六轮机制建设首次在真实任务上全链路跑了一遍</b>。流程骨架（调研相位化/播报/方向卡/契约门禁/视觉闭环）真实可用并抓到了真问题；但测试同时暴露了 5 类<strong>机制解决不了或覆盖不到</strong>的问题——其中 1 类（把 3D 旋转降级成 CSS 几何拼凑）正是用户上一轮点名批评的"不要应付"，说明 skill 在「意图理解」和「能力边界」两个维度还存在系统性短板。任务产物为半成品（视频生成通道不可用），已按用户指令归档；复盘发现已提炼为 skill 修复项。</p>
+
+<h2>一、skill 做对了什么（机制有效的部分）</h2>
+<table>
+  <tr><th>机制</th><th>本次任务的实证</th></tr>
+  <tr><td>3 轮调研相位流</td><td>事实六问一次问清（场景/内容/技术栈/反参考）；用户提供产品知识库路径替代空答——问题 2「内容来源」设计直接起效</td></tr>
+  <tr><td>Phase B 双通道播报</td><td>按协议播报了"正在调研中…灵感网站…"（用户原话模板如实落地）；双通道搜到了滚动 3D 三条技术路线与深色灯具配色基准，方向卡有据可依</td></tr>
+  <tr><td>方向卡机制</td><td>三张卡（暖夜仪式/晨光编排/悬浮实验）用户一次选定 A——证明"问事实不问审美 + 看实物选方向"的路子成立</td></tr>
+  <tr><td>工程陷阱预防</td><td>调研阶段发现的「Math.min 截断末帧」经典 bug、rAF 节流、reduced-motion 降级，都在产物里直接预防到位——方法论通道产出真实可用</td></tr>
+  <tr><td>视觉闭环十问</td><td>第 1 轮读图就发现「灯形态破碎」「章节文字缺失」并正确归因其中两个为 <b>CLI 全页截图不触发滚动/IO 的系统性误判</b>——闭环自证了"必须浏览器分段滚动截图"</td></tr>
+  <tr><td>诚实纪律</td><td>视频通道不可用时如实报告并给三条路（配 key/B 程序化渲染/C 已否决），没有静默降级假装完成</td></tr>
+</table>
+
+<h2>二、暴露的问题（按用户点名的四个维度 + 复盘发现）</h2>
+
+<h3>问题 1｜理解用户要求：把「建模/3D」降级成了 CSS 几何拼凑 ⭐最严重</h3>
+<table>
+  <tr><td class="num">现象</td><td>用户要求"根据三视图建模或做 3D 效果"，我第一版用 CSS 多面拼圆柱"伪 3D"交差，被用户直接看穿："不能应付用简单的建模来做"</td></tr>
+  <tr><td class="num">根因</td><td>skill 的 design 流程里<strong>没有「复杂视觉呈现」的方案分级与确认关卡</strong>——3D/建模/物理效果类需求与普通静态页面走了同一条流水线，降级发生在无声无息之间</td></tr>
+  <tr><td class="num">修复</td><td>design 新增「视觉呈现分级关卡」：凡涉及 3D/建模/视频/物理效果/交互动效的诉求，执行前必须出<strong>实现方案对比表</strong>（路线/真实感/依赖/风险）让用户选——把"降级决定权"从 agent 手里拿走交给用户</td></tr>
+</table>
+
+<h3>问题 2｜能力边界：未在任务开工时前置验证</h3>
+<table>
+  <tr><td class="num">现象</td><td>做到第二版产物才发现本机无视频生成 skill、无 ARK_API_KEY——核心诉求（真 360° 旋转）物理不可达，被迫中途摊牌</td></tr>
+  <tr><td class="num">根因</td><td>调研阶段（Phase B）只查了"怎么做"的资料，<strong>没有验证"我能不能做"</strong>——能力探测不在任何相位里</td></tr>
+  <tr><td class="num">修复</td><td>research 新增「能力边界前置验证」：涉特殊通道（视频/音频/3D/外网 API/bezk 克隆）时，Phase B 必须先探测通道可用性（工具存在性 + key 存在性），不可用立即告知用户并给替代路径——<strong>宁可开工前砍需求，不可做一半摊牌</strong></td></tr>
+</table>
+
+<h3>问题 3｜及时告知：用户检查点太晚</h3>
+<table>
+  <tr><td class="num">现象</td><td>我按流程"憋大招"：写完整个页面才截图自查，用户也是在成品阶段才看到——结果人眼一秒看出的意图偏差（灯形态/大小/位置/真实感），晚于全部自动机制</td></tr>
+  <tr><td class="num">根因</td><td>skill 把视觉闭环定位成质检关卡，<strong>没有"尽早给人看"的机制</strong>——对于意图类风险（做的是不是用户想要的），自动闭环天然弱于人眼</td></tr>
+  <tr><td class="num">修复</td><td>播报协议新增「首帧检查点」：复杂视觉任务的第一版可渲染产物（哪怕粗糙）截图给用户过目一次（"方向对吗？"）——宁可返工一次，不做完才知道错</td></tr>
+</table>
+
+<h3>问题 4｜高质量优先 vs 走捷径的张力</h3>
+<table>
+  <tr><td class="num">现象</td><td>三视图素材裁切，第一轮凭读图估计的百分比直接切——侧视图切到局部、俯视图切到空白，连续返工三轮才用像素级扫描切对</td></tr>
+  <tr><td class="num">根因</td><td>素材坐标类操作<strong>允许了"估计值"开工</strong>；"high quality"没有落成可执行的素材纪律</td></tr>
+  <tr><td class="num">修复</td><td>新增「素材处理纪律」进 visual-loop：涉及坐标/裁切/对齐的素材操作禁止估计值——必须像素级实测（程序化扫描），且<strong>切后产物逐张读图验证</strong>才算完成</td></tr>
+</table>
+
+<h3>问题 5｜视觉闭环的感知盲区（机制层发现）</h3>
+<table>
+  <tr><td class="num">现象</td><td>十问能发现"几何破碎"这类静态观感问题，但发现不了"旋转不连续/帧间跳跃"这类<strong>时序性</strong>缺陷；对"三视图当关键帧"的观感落差评估也偏乐观</td></tr>
+  <tr><td class="num">根因</td><td>视审十问全是<strong>静帧维度</strong>问句，缺时序问句；截图审查天然丢了动画维度</td></tr>
+  <tr><td class="num">修复</td><td>visual-loop 十问扩到十二问，新增两问：「时序连贯」（多帧截图对比连续性，或录屏抽帧）与「交互符合声明」（旋转/视差等动效是否真实实现而非纸面声明）</td></tr>
+</table>
+
+<h2>三、问题 → 修复项回写清单（已落入 skill v2.23.1）</h2>
+<table>
+  <tr><th>#</th><th>问题</th><th>修复项</th><th>落点</th></tr>
+  <tr><td class="num">1</td><td>3D 降级应付</td><td>视觉呈现分级关卡（方案对比表→用户决策）</td><td>design 调研守卫后</td></tr>
+  <tr><td class="num">2</td><td>能力边界后置暴露</td><td>Phase B 前置能力验证（通道+key 探测）</td><td>research 铁律 8</td></tr>
+  <tr><td class="num">3</td><td>用户检查点太晚</td><td>首帧检查点（首版可渲染产物先给人看）</td><td>主 SKILL 播报协议时点表</td></tr>
+  <tr><td class="num">4</td><td>素材估计值开工</td><td>素材处理纪律（像素实测+逐张验证）</td><td>visual-loop §2</td></tr>
+  <tr><td class="num">5</td><td>闭环时序盲区</td><td>十问→十二问（时序连贯+交互符合声明）</td><td>visual-loop §4</td></tr>
+</table>
+
+<h2>四、对四项用户标准的直接回答</h2>
+<table>
+  <tr><th>标准</th><th>本次表现</th><th>改进后机制</th></tr>
+  <tr><td><b>能力边界</b></td><td><span class="tag t-bad">不合格</span> 后置暴露</td><td>Phase B 前置探测，不可用即告知即给路</td></tr>
+  <tr><td><b>及时告知</b></td><td><span class="tag t-warn">部分合格</span> 相位播报好，但重大方案变更（降级）未先告</td><td>分级关卡+首帧检查点把告知提前到决策点</td></tr>
+  <tr><td><b>高质量优先</b></td><td><span class="tag t-warn">部分合格</span> 工程纪律强，素材与效果层走了捷径</td><td>素材纪律 + 分级关卡堵住两条捷径</td></tr>
+  <tr><td><b>理解用户要求</b></td><td><span class="tag t-bad">关键失误</span> 3D 需求被无声降级</td><td>方案对比表让用户在关键决策上无可绕过</td></tr>
+</table>
+
+<h2>五、归档说明</h2>
+<ul>
+  <li><b>产物归档</b>：<code>近红外灯落地页-测试任务-20261118/</code> —— 半成品 index.html（v2 序列帧插值版）+ 三视图素材 + 截图存档 + README + <b>调研知识库.md</b>（完整技术路线结论，重启任务直接复用）</li>
+  <li><b>续作条件</b>：用户提供任一视频生成通道（火山方舟 ARK_API_KEY / 即梦 / Kling / Vidu）→ 图生视频 360° 自转 → 拆帧 → 半成品直接升级完成品</li>
+  <li><b>遗留进程</b>：任务临时静态服务已确认停止、端口 8471 已释放、浏览器会话关闭</li>
+</ul>
+
+<div class="summary-box">
+  <div class="big">一句话总结</div>
+  <p style="margin:8px 0 0">这次测试证明：skill 的<strong>流程与质量机制</strong>（调研/契约/门禁/闭环）已经扎实，输的是<strong>判断层</strong>——什么时候该问人、什么时候该亮边界、什么时候不许走捷径。v2.23.1 的五个修复项全部打在判断层上。下次真实任务，这五个坑应当在触发点就被机制拦住。</p>
+</div>
+
+<p class="footnote">复盘执行：TeleAgent · 2026-11-18 · 测试任务全程约 2.5 小时（调研→方向卡→3 版产物→2 轮视觉闭环→通道验证→归档）· 修复项已同步写入 skill 开发位并过 audit 门禁，详见 RELEASE-NOTES v2.23.1</p>
+
+</div>
+</body>
+</html>

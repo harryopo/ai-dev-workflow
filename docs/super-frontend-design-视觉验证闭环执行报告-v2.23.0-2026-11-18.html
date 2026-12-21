@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design v2.23.0 视觉验证闭环执行报告 · 2026-11-18</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+    font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:33px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:46px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:16.5px;margin:24px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  .flow{font-family:var(--font-mono);font-size:12.5px;background:#f3efe7;border:1px solid var(--rule);padding:14px 18px;margin:14px 0;line-height:2;overflow-x:auto;white-space:pre}
+  .flow b{color:var(--accent)}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Visual Loop · v2.22.0 → v2.23.0</div>
+    <h1>super-frontend-design 视觉验证闭环执行报告</h1>
+    <div class="sub">解法对象：前端开发最大痛点「看不见效果」· 截图 → 深入检查 → 返工 → 复截图对照循环 · 2026-11-18 · 三处门禁全绿</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结果一句话</h2>
+<p class="lead">v2.23.0 补上了这套 skill 机制级的最后一块拼图：**视觉验证闭环**——render → 截图落盘 → AI 读图十问深检 → 发现即返工 → 复截图对照 → 循环直到视觉达标。此前九道门禁全是文本/数值级（静态扫描查代码模式、render_probe 量数字），**没有任何环节真的看过页面**；签名可识别性（"陌生人能否认出这个产品"）、二阶反射、饱和赛道这些判断全靠脑内模拟。现在它们有了真实证据源。<b>零轮通过 = 违规、结论必须带截图文件名、不许空口说"检查过了"</b>——这正对你说的"不要偷懒不要应付"。</p>
+
+<div class="summary-box">
+  <div class="big">验证快照（2026-11-18 实测）</div>
+  <ul>
+    <li><b>audit_integrity：42 项 PASS × 3 位置</b>（开发位 + .zcode + .agents），0 findings；安装副本字节级零差异</li>
+    <li><b>视觉循环为流程纪律非机器门禁</b>：不进 rules/gates.json——九道门禁数字对账原样不动；靠 SKILL.md 铁律 14 + design Step 6.5 + evals 红队约束行为</li>
+    <li><b>evals 76 条</b>（+3：零轮通过违规 / 发现→返工→复截图 / 无浏览器诚实降级），JSON 语法合法；版本三处同步 2.23.0</li>
+    <li><b>门禁脚本 / 判定表 / gates.json 零改动</b>——不触发契约测试重跑条件</li>
+  </ul>
+</div>
+
+<h2>一、闭环机制（落地形态）</h2>
+
+<div class="flow">design 产出代码
+  ↓ 九道门禁（机器面：静态扫描 + render_probe 数值探针）
+<b>Step 6.5 视觉验证闭环（视觉面，不可跳过）</b>
+  ① 渲染：单 HTML→file:// ｜项目→dev server｜Electron→主窗口｜Tauri/SwiftUI/无浏览器→诚实降级并播报
+  ② 截图落盘：output/screenshots/round{N}-{view}.png
+     （桌面 1280×800 全页 + 移动 390×844 全页 + 暗色变体 + 契约状态页）
+  ③ AI 读图·视审十问（结论必须引用截图文件名）
+  ④ 发现 → rework-tasks（带 evidence 字段）→ 返工修复
+  ⑤ 复截图对照（修了什么、观感变化）→ 下一轮
+  ⑥ 通过（≥1 轮留痕）→ 截图随交付存档——交付即「看得见」
+  ｜上限 3 轮：未达标 → 带截图如实报告差距，用户决策｜</div>
+
+<h3>视审十问（每问带过/挂判据）</h3>
+<table>
+  <tr><th>#</th><th>问题</th><th>证据源</th></tr>
+  <tr><td class="num">1</td><td><b>气质对卡</b>：整页观感像不像用户在 Phase C 选定的方向卡</td><td>方向卡（调研既定决策）</td></tr>
+  <tr><td class="num">2</td><td><b>构图对契约</b>：视觉重心是声明的那级？首屏同级焦点真的 ≤ 1？</td><td>composition 声明</td></tr>
+  <tr><td class="num">3</td><td><b>人格对表</b>：看起来像 14 型人格里的那一型吗</td><td>品牌人格推导</td></tr>
+  <tr><td class="num">4</td><td><b>签名可见性</b>（原脑内模拟→真看）：陌生人看首屏截图能认出这是哪个产品吗</td><td>signature 落点</td></tr>
+  <tr><td class="num">5-7</td><td>层次感（标题压得住？）/ 留白与密度（有节奏？）/ 色彩观感（干净？克制？）</td><td>视觉硬质量</td></tr>
+  <tr><td class="num">8</td><td><b>情绪板验证</b>：3 个关键词描述这张截图说得通吗</td><td>情绪板推导链</td></tr>
+  <tr><td class="num">9</td><td><b>移动非缩放</b>：移动截图是独立布局还是桌面压扁版</td><td>双视口对照</td></tr>
+  <tr><td class="num">10</td><td><b>契约状态视觉</b>：空态说清"将来是什么+下一步"？错误态有出口？</td><td>states 契约</td></tr>
+</table>
+<p class="footnote">任何一问拿不准 → 再看一次截图放大局部，不许凭印象放行。九种 AI 味观感特征（灰蒙蒙/卡片海/层级平/均匀格子间/标准 Hero 序列/配色眼熟/移动缩放版/空态躺平/默认字体脸）已做成「观感→根因→修法」速查表，读图时即查即修。</p>
+
+<h2>二、五个文件的改动</h2>
+<table>
+  <tr><th>文件</th><th>改动</th></tr>
+  <tr><td><code>references/visual-loop.md</code><span class="tag t-ok">新建 111 行</span></td><td>完整协议 7 节：渲染分级 / 最小截图集与落盘 / 跨运行时工具映射（TeleAgent playwright_* + image_understanding、Claude Code Bash+Read 多模态）/ 视审十问 / 循环纪律 5 条 / 缺陷模式速查 / 与既有机制咬合</td></tr>
+  <tr><td><code>design/SKILL.md</code></td><td>Step 6 后新增 <b>Step 6.5</b>（纪律骨架 + 指针）：5 条硬规则；执行顺序=先机器面后视觉面，两面发现同权进返工（647 行）</td></tr>
+  <tr><td><code>review/SKILL.md</code></td><td>审查流程加「视觉取证前置」——视觉类维度基于截图审查，无截图按半审标注；§0 #12 签名可识别性「代入」改为对首屏截图执行</td></tr>
+  <tr><td><code>critique/SKILL.md</code></td><td>Assessment A 加「视觉证据优先」：截图观感为主、纯代码推理仅作补充</td></tr>
+  <tr><td>主 <code>SKILL.md</code></td><td>播报协议 +3 时点（循环开始/每轮发现/循环通过）；铁律 14；术语表 +「视觉验证闭环」；工作流 §3 第 4 步挂闭环；§8 交付纪律（复用路径不豁免至少截首屏、降级须播报）；description 更新（623 行）</td></tr>
+</table>
+
+<h2>三、循环纪律（"不偷懒不应付"的机制化）</h2>
+<table>
+  <tr><th>#</th><th>硬规则</th><th>治什么</th></tr>
+  <tr><td class="num">1</td><td><b>零轮通过 = 违规</b>——至少一轮完整视审，哪怕首轮就好也要出具"看了（引用截图文件名）"的证据</td><td>产出即交付、看都不看</td></tr>
+  <tr><td class="num">2</td><td><b>结论必须引用截图文件名</b>——没有文件名的"检查过了"视为未执行</td><td>空口自查</td></tr>
+  <tr><td class="num">3</td><td><b>发现与机检 FAIL 同权</b>进 rework-tasks（带 evidence 字段）</td><td>视觉问题当"建议"轻放</td></tr>
+  <tr><td class="num">4</td><td><b>修复必须复截图对照</b>——改了代码不重截 = 该轮无效（不许修你看不见的东西）</td><td>盲改</td></tr>
+  <tr><td class="num">5</td><td><b>上限 3 轮</b>——未达标带截图如实报告差距，用户决策；最终截图随交付存档</td><td>无限磨洋工 / 硬说通过</td></tr>
+</table>
+
+<h2>四、与既有机制的三方分工</h2>
+<table>
+  <tr><th>机制</th><th>本质</th><th>关系</th></tr>
+  <tr><td><code>render_probe.py</code></td><td>数值探针（量对比度/滚动/焦点/层级数字）</td><td rowspan="3">三者互补不可替代：数值 / 参考比对 / AI 读图——一次交付三证俱全</td></tr>
+  <tr><td><code>visual_diff.py</code></td><td>与参考图的机器比对</td></tr>
+  <tr><td><b>视觉验证闭环（本次新增）</b></td><td>AI 读自己产物的截图做视觉审查</td></tr>
+</table>
+<blockquote>learn 子技能的多模态解构早已用于**外部参考图**——本闭环把同等的读图能力转用于**自己的产出**。签名可识别性、二阶反射、饱和赛道、"陌生人能否认出"这些判断从脑内模拟变成有真实证据源的可执行检查。</blockquote>
+
+<h2>五、运行时能力映射（两个生态都能跑）</h2>
+<table>
+  <tr><th>运行时</th><th>截图</th><th>读图</th></tr>
+  <tr><td>TeleAgent</td><td><code>playwright_browser_navigate</code>（file:// / localhost）→ <code>playwright_browser_take_screenshot</code>（fullPage + 视口尺寸）</td><td><code>image_understanding</code> 对落盘截图做多模态深检</td></tr>
+  <tr><td>Claude Code</td><td>Bash 起 Playwright 截图脚本</td><td>Read 工具直接读图（多模态）</td></tr>
+</table>
+<p class="footnote">截图一律落盘（不留在浏览器会话里）——视审与复验对照都以文件为准，文件名带轮次可追溯。</p>
+
+<h2>六、遗留项（延续）</h2>
+<table>
+  <tr><th>项</th><th>状态</th><th>说明</th></tr>
+  <tr><td>craft 正向机检</td><td><span class="tag t-warn">延续</span></td><td>需改 slop-table + 契约测试，运行时缺 pytest 不盲改（v2.20 起登记）</td></tr>
+  <tr><td>git 提交</td><td><span class="tag t-warn">延续</span></td><td>v2.20–v2.23 四轮改动可一并按显式路径提交</td></tr>
+  <tr><td>闭环 dogfood</td><td><span class="tag t-warn">待做</span></td><td>拿真实设计任务跑一遍 Step 6.5——重点验证截图→十问→返工→复截图的体感与轮次成本</td></tr>
+</table>
+
+<blockquote>至此六版演进链：全面审查（诊断）→ v2.20（调研重构+瘦身）→ v2.21（相位化+播报）→ 双技能审计 → v2.22（渐进披露分流）→ <b>v2.23（视觉验证闭环：AI 终于亲眼看见自己的产出）</b>。这套吸纳了大量开源项目心血的 skill，机制版图至此闭环：调研问对的事 → 知识搜对的路 → 方向看得见地选 → 契约落到代码 → 门禁机检 → <b>视觉亲验</b> → 交付可打开验收。</blockquote>
+
+<p class="footnote">执行：TeleAgent · 2026-11-18 · 改动：开发源码 + 两处安装副本共 9 个文件（含新建 visual-loop.md）· 佐证：audit 42 项 × 3 位置 PASS、evals JSON 76 条合法、三处字节级零差异、门禁脚本零改动。</p>
+
+</div>
+</body>
+</html>

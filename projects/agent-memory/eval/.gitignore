@@ -1,0 +1,4 @@
+# eval 生成物与外部数据不进版本库（大数据/转换产物/外部 vendor）
+data/
+work/
+vendor/

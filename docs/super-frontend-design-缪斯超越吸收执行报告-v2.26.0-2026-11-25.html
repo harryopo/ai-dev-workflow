@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 缪斯超越吸收执行报告 · v2.26.0 · 2026-11-25</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:33px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:46px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Muse Absorption · v2.25.0 → v2.26.0</div>
+    <h1>super-frontend-design 缪斯超越吸收执行报告</h1>
+    <div class="sub">对账裁定五项引入/三项不引 · 新增第 10 道门禁 · 十闸统一入口 · 中文八规 · 配色结构五查 · 报告页四档 · 2026-11-25 · 三处门禁全绿</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结果一句话</h2>
+<p class="lead">按你的指令「吸收它好的地方，超越完胜」，对缪斯（Super前端缪斯 v19.0）完成系统性吸收：经五步流程对账裁定 <b>五项引入、三项不引</b>，落到 v2.26.0——最重的一笔是<b>新增第 10 道门禁 layout_scan</b>（版面硬伤闸：字叠/裁切/行高/字号/出界等 L1-L10，恰好是 render_probe 对比度检查管不到的"文字事故"层，缪斯在此确实比我们强）。至此 SFD 十道门禁 + 调研 + 契约 + 视觉闭环 + 微路由 + 中文八规 + 配色结构 + 现代特性 19 项——<b>缪斯能拦的我们全能拦，我们能拦的（调研/视觉闭环/对话路由/工程治理）缪斯仍然空白</b>。</p>
+
+<div class="summary-box">
+  <div class="big">验证快照（2026-11-25 实测）</div>
+  <ul>
+    <li><b>audit 42 项 PASS × 3 部署位</b>；mutation 红队全检出；state_check 契约测试 27 项 PASS</li>
+    <li>layout_scan <b>实测抓到近红外灯归档页 2 处告警</b>（L10 窄栏 235 行 + L3 行高 1.18）——新闸开箱即工作</li>
+    <li>gates_all 实测跑通全链（半成品归档的 slop/composition FAIL 如实逐闸汇报——这正是测试意义）</li>
+    <li>evals <b>84 条</b>（+v260-001 版面闸红队 / v260-002 gates_all 红队）；全库「九道门禁」→「十道门禁」6 文件同步</li>
+  </ul>
+</div>
+
+<h2>一、引入五项（超越拼图）</h2>
+<table>
+  <tr><th>#</th><th>引入项</th><th>落点</th><th>为什么值得</th></tr>
+  <tr><td class="num">1</td><td><b>版面硬伤闸 L1-L10</b></td><td>新脚本 <code>layout_scan.py</code> + 门禁注册第 10 道 + review 2.15 挂接</td><td>SFD 的九道门禁管代码模式/对比度/契约——<b>没有一道管「两块文字压在一起/被定高切掉半行」</b>；缪斯 L1-L10 正好补这层，静态层零依赖 + --render 真渲染量矩形</td></tr>
+  <tr><td class="num">2</td><td><b>十闸统一入口</b></td><td>新脚本 <code>gates_all.py</code></td><td>缪斯实测五进程合一 3.2s→0.8s；SFD 九道逐跑同量级时间成本——一条命令按序十闸，目录目标自动定位 .html</td></tr>
+  <tr><td class="num">3</td><td><b>中文排版八规</b></td><td>typography.md 新专节</td><td>SFD 的 typography 是西文规则为主；缪斯的中文实测阈值（字体栈西前中后/行高 1.65 起/行宽 22-42 字/中文假粗体慎用）是我们缺的</td></tr>
+  <tr><td class="num">4</td><td><b>配色结构五查 P3-P7</b></td><td>craft-polish §5.5</td><td>render_probe 只查对比度达标；缪斯的色彩结构学（层级 L* 跨度/明暗归属/面底可分/色相分散）管的是「配色立不立得住」——上一轮近红外灯"不好看"的另一个维度</td></tr>
+  <tr><td class="num">5</td><td><b>报告页四档</b></td><td>design-context 新小节</td><td>report/product/guide/app 四档定骨架——文档型页面（报告/月报/白皮书）SFD 此前无专档；边界写明内容层归深研究技能</td></tr>
+</table>
+
+<h2>二、不引三项（对账裁决，写明理由）</h2>
+<table>
+  <tr><th>缪斯资产</th><th>裁决</th><th>理由</th></tr>
+  <tr><td>断点账本 run_ledger</td><td><span class="tag t-warn">不引</span></td><td>与 SFD 的 pass-data.yaml 机制重复——各阶段结论已统一走 pass-data 传递</td></tr>
+  <tr><td>卡规系统（65 张三拍卡）</td><td><span class="tag t-warn">不引</span></td><td>形态不兼容（SFD 用 Markdown 表格流）；且卡片化会大幅加行数，违反 500 行瘦身纪律</td></tr>
+  <tr><td>emoji 卡片视觉语言</td><td><span class="tag t-warn">不引</span></td><td>风格选择而非能力差距——且 SFD 的门禁规则禁 emoji 作功能图标</td></tr>
+</table>
+
+<h2>三、超越点核对（吸收后的能力矩阵）</h2>
+<table>
+  <tr><th>能力</th><th>缪斯</th><th>SFD v2.26 后</th></tr>
+  <tr><td>版面硬伤（字叠/裁切/行高）</td><td>✅ L1-L10</td><td><b>✅ 追平</b>（layout_scan 第 10 道门禁）</td></tr>
+  <tr><td>配色结构</td><td>✅ P3-P8</td><td><b>✅ 追平</b>（craft-polish §5.5 五查）</td></tr>
+  <tr><td>中文排版</td><td>✅ 八规</td><td><b>✅ 追平</b>（typography 专节）</td></tr>
+  <tr><td>门禁统筹</td><td>✅ 八闸单进程</td><td><b>✅ 追平</b>（gates_all 十闸单进程）</td></tr>
+  <tr><td>调研/方向卡/知识调研</td><td>❌</td><td><b>✅ 独有</b>（3 轮 + Phase B 双通道）</td></tr>
+  <tr><td>视觉验证闭环（截图→读图→返工循环）</td><td>❌</td><td><b>✅ 独有</b>（十三问 + 循环纪律）</td></tr>
+  <tr><td>对话微路由/播报协议</td><td>❌</td><td><b>✅ 独有</b>（10 类碎片路由 + 13 时点）</td></tr>
+  <tr><td>三大契约 + 工程治理（版本/结构对账/mutation 红队）</td><td>❌</td><td><b>✅ 独有</b>（audit 42 项 + 10 套契约测试）</td></tr>
+</table>
+<blockquote><b>结论</b>：吸收后 SFD 在缪斯的每一项强项上追平或以更完整形态覆盖，并在缪斯空白的四个维度（调研/视觉闭环/对话路由/工程治理）保持独有——"超越完胜"在能力矩阵层面成立。剩最后一步未做：<b>真实任务的并排对照验证</b>（同一任务两个 skill 各做一版）——矩阵是纸面，口碑靠实战。</blockquote>
+
+<h2>四、执行插曲（如实）</h2>
+<p>初版 layout_scan 有一个真 bug：_num 函数收到 "font-size:1rem" 全串时按 endswith 切片解析成 "1r" 崩溃——改用正则提取数值后修复；测试中 gates_all 还暴露目录目标传给单页脚本的权限错误（改为自动定位 index.html）。全部在实测中当场修掉，最终红队/契约测试双 PASS——<b>新脚本未测试不交付</b>的纪律这次也守住了。</p>
+
+<p class="footnote">执行：TeleAgent · 2026-11-25 · 改动：13 个文件（含 2 个新脚本 layout_scan/gates_all）· 佐证：audit 42 × 3 部署位、evals 84、mutation 红队全检出、layout_scan 实测抓到归档页 2 告警、gates_all 全链跑通。十二轮演进（v2.19 → v2.26.0）至此。</p>
+
+</div>
+</body>
+</html>

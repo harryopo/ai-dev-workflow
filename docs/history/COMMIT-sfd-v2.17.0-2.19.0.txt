@@ -1,0 +1,30 @@
+[sfd] v2.17.0 美学思考层 + v2.18.0 图文处理与海报化 + v2.19.0 学习与复刻层（三版合并提交，详见 version-log 与 docs 三份方案书）
+
+== v2.19.0 学习与复刻层（learn 子技能） ==
+
+- 新增 subskills/learn/SKILL.md：用户发图片/网页要求"复刻/改造/学习借鉴"的判档三分流方法论
+  - 复刻档：捕获→分区规划→逐区重建→组装→打分→只修最差区的修复循环→终态二值（ready_for_user_review / failed_with_residuals+残差清单）；能力上限前置声明（WebGL/canvas/视频背景）；"截图不是克隆"纪律
+  - 改造档：黑白灰口诀分结构/表现两层——结构保留、表现层替换（Design Brief + design-theory 推导）
+  - 借鉴档：设计语言卡（签名识别符/色彩逻辑/字体策略/布局法则/动效性格/适用边界，原理层结论非抄写值）
+  - 接收协议：图片多模态解构清单 / 单页 Token 提取 / 整站 site-cloner（降级路径，零新增硬依赖）；登录墙即止
+  - 版权红线：用途声明/不复制文案图片logo/不冒充部署/点名抄资产给结构等价替代方案
+  - 方法论来源：Perfect-Web-Clone 285★（MIT）五机制吸收、本机 site-cloner 捕获通道引用；方案书 docs/super-frontend-design-学习与复刻层方案书.md
+- 接线：主 SKILL.md §2 路由表与 §5 加载机制（9→10 子命令）、inspiration-sources §5 回流映射三行改指向 learn、research 审计模式补边界声明、README 子命令表（九→十个子命令路由）
+- evals 60 → 63（v219-001 复刻 / v219-002 改造 / v219-003 版权红线边界）
+
+== v2.17.0 美学思考层 ==
+
+- 新增 references/design-theory.md：六大理论域知识库——构图与空间（三分法/黄金比例/视觉重心/格式塔四原则/负空间档位）、色彩（色轮三型/60-30-10/色彩心理学/三景深明度阶梯）、排版含双语策略（字号阶/行高字距/中英混排 W3C clreq/英文 kicker 装饰性方案）、光影与材质（光源方向语义/阴影两档/材质映射）、空间与立体（产品摄影三分之四视角规则/转台参数表：起始角 30-45°、自动旋转 20-30s、拖拽优先、俯仰 ±15°、距离 clamp、移动端降级）、动效（缓动语义/时长三档/运动层次）；每域 = 原理→参数化规则→何时应用→反模式
+- §0 美学思考框架：新场景四步推导（识别主体→逐理论推导并标注出处→饱和赛道回查→门禁验收）；推导失败（多解合理）→ 结构化随机抽签
+- 接线：research 搜索区、design Part 2（非常规决策标注理论出处）、review §0（美学推导链核对）
+- 设计理论反模式（元层）：理论冲突时 Brief > 可访问性 > 用户偏好 > 理论默认值
+
+== v2.18.0 图文处理与海报化手法库 ==
+
+- 新增 references/image-text-craft.md：五大类手法库——①图片处理（clip-path 方向性揭示/mask 渐变羽化/灰彩 hover/scroll-driven 原生揭示/图片回声构图）②文字压图（scrim/局部实底 text plate/混合模式文字/描边镂空/图片填充文字——每种给对比度保障方式）③编辑风图文构图（大字压全出血图/图编织/错位叠加/shape-outside 环绕/双图对置）④海报化段（瑞士网格/文字-only/拼贴克制档/夸张对比段）⑤门禁联动（压图文字全 render_probe 实测/元赛道 #4 防套用）
+- inspiration-sources.md §4 补图文处理专项行 + 字体库扩充（Fontshare/Velvetyne/League of Moveable Type/typografica）
+- 接线：design Part 2 图文手法引用
+
+== 验证 ==
+
+audit 41 项双位 PASS；10 套契约测试全绿（含浏览器依赖 render_probe/visual_diff，零 skip）；mutation 红队全部检出；evals 60 → 63；版本 2.17.0 → 2.19.0 三处同步；安装副本（~/.zcode/skills、~/.agents/skills）内容零差异

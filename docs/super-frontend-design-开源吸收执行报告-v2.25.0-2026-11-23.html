@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>super-frontend-design 开源吸收执行报告 · v2.25.0 · 2026-11-23</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.75;padding:0 0 80px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 28px}
+  header{border-bottom:3px solid var(--ink);padding:52px 0 26px;margin-bottom:36px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:33px;line-height:1.25;margin:10px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:23px;margin:46px 0 6px;padding-top:18px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;white-space:nowrap}
+  td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)}
+  blockquote{margin:18px 0;padding:12px 20px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+  ul{padding-left:22px} ul li{margin:6px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .summary-box{border:1px solid var(--ink);padding:18px 22px;margin:22px 0;background:#ffffff}
+  @media print{body{background:#fff}}
+  @media (max-width:680px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Open-Source Absorption · v2.24.0 → v2.25.0</div>
+    <h1>super-frontend-design 开源吸收执行报告 · modern-web-guidance 双层接入</h1>
+    <div class="sub">调研三仓库 + 全网补搜 → 对账 → 用户拍板「全做」→ A 轻接入 + B 深接入落地 · 2026-11-23 · 三处门禁全绿</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>〇、结果一句话</h2>
+<p class="lead">按你的拍板「全做」，把 <b>GoogleChrome/modern-web-guidance</b>（25.1k★，Chrome/Edge/Firefox/MDN 四方联合维护，Apache-2.0）以两层方式接入：<b>A 轻接入</b>——css-modern-features.md 从 12 项扩到 <b>19 项</b>（+7 个大项全带落地模板与设计纪律）；<b>B 深接入</b>——官方指南 CLI 三命令（search/retrieve/legacy-scan）写进 design 工作流，内置没有的实现细节在线查官方实践。另加了两道防回归护栏：design Step 5 新增「现代特性优先」硬约束（原生 CSS 能做的不写 JS），review §2.15 新增「现代特性采纳审查」（发现 JS 库可替代的过时实现 → 返修）。better-design 与 open-design 按对账结论只记录不引入。</p>
+
+<div class="summary-box">
+  <div class="big">验证快照（2026-11-23 实测）</div>
+  <ul>
+    <li><b>audit 42 项 PASS × 3 部署位</b>（中途出现过 5 FAIL：2 处「rules/INP」被误判路径 + 1 处跨 skill 路径引用 + 2 处 blockquote 内嵌 fence——全部修复后全绿）</li>
+    <li>evals <b>82 条</b>（+v250-001 弹层/Tooltip/转场必须走现代特性 / +v250-002 官方通道检索+失败诚实降级），JSON 合法</li>
+    <li>css-modern-features.md <b>19 大节</b>确认落位；版本三处同步 2.25.0</li>
+  </ul>
+</div>
+
+<h2>一、A 轻接入：css-modern-features.md 12 → 19 项</h2>
+<table>
+  <tr><th>#</th><th>新增大项</th><th>替代了什么 JS 方案</th></tr>
+  <tr><td class="num">13</td><td><b>View Transitions</b>（页面/元素级转场）</td><td>react-transition-group 类转场库</td></tr>
+  <tr><td class="num">14</td><td><b>@starting-style + transition-behavior</b>（display:none 入场/退场）</td><td>JS 弹层库的入场动画</td></tr>
+  <tr><td class="num">15</td><td><b>Anchor Positioning</b>（浮层锚定+越界回退）</td><td>Popper.js 类定位库</td></tr>
+  <tr><td class="num">16</td><td><b>field-sizing / calc-size()</b>（内在尺寸+auto 过渡）</td><td>textarea auto-resize JS / 展开量高 JS</td></tr>
+  <tr><td class="num">17</td><td><b>可定制 select + details 互斥</b></td><td>自研 dropdown 组件 / 手风琴排他 JS</td></tr>
+  <tr><td class="num">18</td><td><b>text-box-trim</b>（图标-文字像素级基线对齐）</td><td>line-height magic number 硬凑</td></tr>
+  <tr><td class="num">19</td><td><b>Registered Custom Properties</b>（主题色相丝滑过渡）</td><td>JS 主题切换的过渡模拟</td></tr>
+</table>
+<p class="footnote">每项含：用途说明 + 代码模板 + 设计纪律（转场时长对齐动画规范/reduced-motion/name 唯一性等）。文件头部标注吸收来源与许可证。</p>
+
+<h2>二、B 深接入：官方指南通道进工作流</h2>
+<table>
+  <tr><th>命令</th><th>用途</th></tr>
+  <tr><td><code>npx modern-web-guidance@latest search "&lt;关键词&gt;"</code></td><td>搜索相关官方指南（返回 ID）</td></tr>
+  <tr><td><code>npx modern-web-guidance@latest retrieve "&lt;id&gt;"</code></td><td>取完整指南进上下文</td></tr>
+  <tr><td><code>npx modern-web-guidance@latest legacy-scan &lt;目录&gt;</code></td><td>扫既有代码的过时模式（重构场景）</td></tr>
+</table>
+<ul>
+  <li><b>触发时机</b>：内置 19 项覆盖不到的 API/交互形态（built-in AI、Speculation rules、INP 诊断等）</li>
+  <li><b>诚实降级</b>（与既有纪律同源）：网络/npx 失败 → 如实说明"官方通道不可用，改用内置"，禁止静默装查过</li>
+</ul>
+
+<h2>三、两道防回归护栏</h2>
+<table>
+  <tr><th>护栏</th><th>位置</th><th>内容</th></tr>
+  <tr><td><b>现代特性优先</b></td><td>design Step 5 约束 9</td><td>交互/转场/布局实现前先过 css-modern-features.md——五大替代映射（View Transitions↔转场库 / anchor↔Popper / @starting-style↔JS 弹层 / field-sizing↔auto-resize / details[name]↔互斥 JS）；内置没有的走 CLI 检索</td></tr>
+  <tr><td><b>现代特性采纳审查</b></td><td>review §2.15 末尾</td><td>六查（@starting-style / anchor / View Transitions / field-sizing / details[name] / text-box）——发现 JS 库可替代的过时实现 → 🟡 返修"现代特性采纳"</td></tr>
+</table>
+<blockquote>为什么护栏重要：只加参考文件不等于会被用——近红外灯任务里我手写滚动驱动动画时靠的是临时调研碰运气。约束 9 把「先过现代特性文件」变成 Step 5 硬约束，审查项把「该用原生却用了 JS 库」变成可返修发现——两头夹住。</blockquote>
+
+<h2>四、吸收决策存档（为什么只有 modern-web-guidance 入）</h2>
+<table>
+  <tr><th>仓库</th><th>规模</th><th>决策</th><th>依据</th></tr>
+  <tr><td>GoogleChrome/modern-web-guidance</td><td>25.1k★</td><td><span class="tag t-ok">双层接入</span></td><td>官方四方联合维护 + Apache-2.0 + 恰补短板（现代特性覆盖密度）+ token 高效设计 + eval 驱动修剪</td></tr>
+  <tr><td>marvkr/better-design</td><td>592★</td><td><span class="tag t-warn">只记录</span></td><td>能力对账全覆盖（161 色板/57 字体对/四预设/图标体系/九道门禁均已有）</td></tr>
+  <tr><td>nexu-io/open-design</td><td>109k★</td><td><span class="tag t-warn">只记录</span></td><td>产品级重型工作区（26 代理接入/云端层），形态与本 skill 不兼容；其 DESIGN.md 品牌契约理念已与我们的等价物一致</td></tr>
+</table>
+<p class="footnote">方法论沉淀（五步流程 + 吸收原则）已存档于前端视觉设计技能的 opensource-absorption.md；本 skill 血统记录（十余个开源合并来源）同档。</p>
+
+<h2>五、执行中的小插曲（如实记录）</h2>
+<p>门禁中途出过 5 个 FAIL，全是文本陷阱而非内容错误：两处「Speculation rules/INP」里的斜杠被 broken-reference 检查当路径抓了（改为顿号写法）；一处引用前端视觉设计 skill 内文件被当本 skill 内路径（改为不带路径写法）；两处 blockquote 里嵌 bash fence 触发 fence-inline 规则（改为行内命令列表）。全修后 42 项 PASS——门禁又一次证明它在看着每一处文本。</p>
+
+<p class="footnote">执行：TeleAgent · 2026-11-23 · 改动：开发源码 + 两处安装副本共 7 个文件 · 佐证：audit 42 项 × 3 位置 PASS、evals 82 条合法、css-modern-features 19 节确认、版本三处同步 2.25.0。</p>
+
+</div>
+</body>
+</html>

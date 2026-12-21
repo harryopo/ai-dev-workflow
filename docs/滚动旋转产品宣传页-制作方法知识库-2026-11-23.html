@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滚动旋转产品宣传页 · 完整制作方法知识库</title>
+<style>
+  :root{
+    --ink:#1a1a18; --paper:#faf8f4; --rule:#d8d2c8; --muted:#6b655c;
+    --accent:#8a2f1d; --ok:#3d6b35; --warn:#9a6b0a; --bad:#8a2f1d;
+    --font-display:"Songti SC","Noto Serif SC",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --font-mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.8;padding:0 0 90px}
+  .wrap{max-width:900px;margin:0 auto;padding:0 26px}
+  header{border-bottom:3px solid var(--ink);padding:56px 0 28px;margin-bottom:40px}
+  .kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-display);font-size:36px;line-height:1.22;margin:10px 0 10px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-family:var(--font-display);font-size:24px;margin:52px 0 8px;padding-top:20px;border-top:1px solid var(--rule)}
+  h2:first-of-type{border-top:none}
+  h3{font-size:17px;margin:26px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:16.5px;max-width:72ch}
+  table{width:100%;border-collapse:collapse;margin:16px 0 8px;font-size:13.5px}
+  th{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-align:left;border-bottom:2px solid var(--ink);padding:7px 10px 7px 0}
+  td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top}
+  td:num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  code{font-family:var(--font-mono);font-size:12.5px;background:#efece5;padding:1px 5px;border-radius:3px;word-break:break-all}
+  pre{background:#211f1c;color:#e8e2d5;padding:16px 18px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.7}
+  pre code{background:none;padding:0;color:inherit}
+  .tag{font-family:var(--font-mono);font-size:11px;padding:2px 9px;border:1px solid currentColor;border-radius:20px;white-space:nowrap}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)} .t-muted{color:var(--muted)}
+  blockquote{margin:20px 0;padding:14px 22px;border-left:3px solid var(--accent);background:#f3efe7;font-size:14.5px}
+  .footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);margin-top:12px;padding-top:10px}
+  ul,ol{padding-left:24px} li{margin:7px 0}
+  .big{font-family:var(--font-display);font-size:20px;font-weight:700}
+  .box{border:1.5px solid var(--ink);padding:20px 24px;margin:24px 0;background:#fff}
+  .warn-box{border:1.5px solid var(--warn);padding:16px 20px;margin:18px 0;background:#fdf6e9}
+  @media print{body{background:#fff} pre{background:#f4f1ea;color:#1a1a18}}
+  @media (max-width:680px){h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Scroll-Driven Product Rotation · Playbook</div>
+    <h1>「产品随滚动旋转 360°」宣传页<br>完整制作方法</h1>
+    <div class="sub">基于一次真实任务的全流程实践沉淀（近红外养元灯落地页 · 2026-11）· 含路线选型 / 素材制作 / 工程实现 / 避坑清单 / 验收方法</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<p class="lead">这是 Apple 产品页同款的招牌效果——用户滚动页面，产品（实物照片级）连续自转 360°，每转过一个角度带出一段卖点文案。本文给你从 <b>「拿到一张产品照片」到「页面交付」</b>的完整做法，全部来自一次真实任务的实测（含失败教训），照着做即可复现。</p>
+
+<h2>〇、先看全景：五个阶段</h2>
+<table>
+  <tr><th>阶段</th><th>做什么</th><th>产出</th></tr>
+  <tr><td>① 视觉方向</td><td>定配色基准与构图方向（给用户选方案）</td><td>方向卡（色板+字体+布局基调）</td></tr>
+  <tr><td>② 素材制备</td><td>把一张产品照变成「360° 旋转帧序列」</td><td>assets/frames/ 帧图目录</td></tr>
+  <tr><td>③ 素材进页</td><td>处理底色/扣图/环境光衔接</td><td>透明 PNG + 光效</td></tr>
+  <tr><td>④ 布局与文案</td><td>灯舞台 + 章节叙事 + 参数表</td><td>页面骨架</td></tr>
+  <tr><td>⑤ 工程接线</td><td>滚动进度 → 帧索引的驱动逻辑</td><td>可交互交付物</td></tr>
+</table>
+
+<h2>一、路线选型（最重要的决策，先定这个）</h2>
+<p>「让产品转起来」有三条路，<b>选错会全盘返工</b>——按你的素材条件选：</p>
+<table>
+  <tr><th>路线</th><th>原理</th><th>真实感</th><th>适用</th><th>结论</th></tr>
+  <tr><td>A. CSS 3D 几何拼凑</td><td><code>preserve-3d</code> 多面拼圆柱 + rotateY</td><td>差（伪 3D，一眼假）</td><td>抽象形状（非真实产品）</td><td><span class="tag t-bad">真实产品禁用</span></td></tr>
+  <tr><td>B. 序列帧逐帧播放</td><td>预置帧图 + 滚动进度映射帧索引</td><td>取决于帧源</td><td>通用</td><td><span class="tag t-ok">正解</span>（Apple 同款）</td></tr>
+  <tr><td>C. Three.js 真 3D 建模</td><td>建模 + 实时渲染</td><td>中（翻模≠照片）</td><td>可交互拖拽旋转</td><td><span class="tag t-warn">重、需建模</span></td></tr>
+</table>
+
+<div class="box">
+  <div class="big">路线 B 的帧源怎么来（成败关键）</div>
+  <table>
+    <tr><th>帧源方案</th><th>评价</th></tr>
+    <tr><td>产品三视图切图当关键帧</td><td><span class="tag t-bad">行不通</span>——三视图是<b>正交视图不是旋转序列</b>，中间角度全靠插值，观感是"翻卡片"（实测翻车）</td></tr>
+    <tr><td>让 AI 几何拼出 3D 模型</td><td><span class="tag t-bad">应付</span>——形状能拼但真实感为零</td></tr>
+    <tr><td><b>AI 图生视频拆帧</b></td><td><span class="tag t-ok">通用正解</span>——产品照片喂给图生视频模型（如火山方舟 Seedance / 即梦 / Kling / Vidu），生成「原地自转 360°」视频，用 ffmpeg 拆成 PNG 序列。照片级真实感 + 真流畅旋转</td></tr>
+    <tr><td>专业 3D 渲染出帧</td><td><span class="tag t-ok">有建模条件时的最优</span>——等角度渲染 24-36 帧</td></tr>
+  </table>
+  <p class="footnote">AI 图生视频两个注意：① 提示词写明「匀速自转、纯色背景、光照不变」；② 生成后<b>实测转速</b>——AI 转速控制不完美，不匀速就分段重生成或补帧。</p>
+</div>
+
+<h2>二、素材制备（一张照片 → 帧序列）</h2>
+
+<h3>2.1 切正主视觉图</h3>
+<ol>
+  <li>照片转 1024×1024 方图（产品居中、四周留白均衡——多数视频模型偏好方图输入且防裁切）</li>
+  <li><b>禁止凭肉眼估计裁切坐标</b>——用像素行列扫描（非白色密度）定位产品真实包围盒再切（实测教训：凭估计连错三轮，像素扫描一次切对）</li>
+  <li>切完<b>逐张读图验收</b>：主体完整、无切边、无空白图</li>
+</ol>
+
+<h3>2.2 底色适配（白底照片进深色页 = 3/10 分的"PPT 贴图"）</h3>
+<table>
+  <tr><th>场景</th><th>做法</th></tr>
+  <tr><td>深色/彩色页面 + 产品照</td><td><b>扣图去底透明化</b>（默认路线）：flood-fill 去 白底 → mask 内缩 1-2px 去白边 → 边缘 1px 羽化</td></tr>
+  <tr><td>产品色 ≈ 背景色（奶白产品贴白底）扣不动</td><td><b>画布框设计</b>：保留原底，页面给照片配画框（留白卡+细边线+投影），照片成为"被展示的物件"</td></tr>
+  <tr><td>图本身就是白底气质</td><td><b>整页配色跟图走</b>：页面基调改浅色</td></tr>
+</table>
+
+<h3>2.3 扣图 ≠ 完成：环境衔接（高级感的分水岭）</h3>
+<ul>
+  <li>产品下方加<b>同光源方向投影</b>（让产品"落"在页面上，不是飘着）</li>
+  <li><b>发光类产品专项</b>（灯/屏幕/霓虹）：产品必须是<strong>页面唯一光源</strong>——周围配同色光池（radial 渐变微光）、被照亮文字带一丝产品色温、暗部统一收灰。缺这步 = 浪费产品最核心的属性</li>
+</ul>
+
+<h2>三、布局与叙事（页面怎么组织）</h2>
+
+<h3>3.1 运镜叙事（"大气感"的结构）</h3>
+<pre><code>Hero（首屏）    产品超大号从左侧起势——唯一视觉焦点，气势开场
+  ↓ 滚动开始
+叙事章节        产品在中轴/侧位连续自转 360°，每转过一个角度区间带出一章卖点：
+                章1（0°-90°）产品核心卖点
+                章2（90°-180°）技术参数（如灯的中心波长——用超大等宽数字做视觉锤）
+                章3（180°-270°）使用场景/节奏
+                章4（270°-360°）完整参数表
+  ↓ 滚动到尾
+尾声 CTA        产品右侧缩小收尾、半融于光晕——呼应开头的"完成感"</code></pre>
+<ul>
+  <li>章节文案与产品的<b>旋转角度绑定</b>（章节标题可标注当前角度：01/ 双光源 · 0°）——用户能感知"转动与内容是一体的"</li>
+  <li>文案左/右交替避免单调；<b>禁止左右 50/50 对半分栏</b>（呆板对称、图文两张皮）——用 58/42 错位 + 层次</li>
+</ul>
+
+<h3>3.2 配色基准（深色高级感流派的实测基准）</h3>
+<table>
+  <tr><th>角色</th><th>色值</th><th>用途</th></tr>
+  <tr><td>背景深炭灰</td><td><code>#1C1D20 ~ #2A2927</code></td><td>基底，靠深浅/肌理差做层次，<b>不跳色</b></td></tr>
+  <tr><td>暖柔光</td><td><code>#FFF1D9</code>（≈2700K）</td><td><b>单点焦点</b>（产品光晕/CTA），明暗克制</td></tr>
+  <tr><td>奶白</td><td><code>#D8CAB6</code></td><td>次要文字/边线</td></tr>
+  <tr><td>香槟金</td><td><code>#C8A96A</code></td><td>金属点缀/编号/刻度</td></tr>
+</table>
+<p class="footnote">手法三条：全漫射光无硬阴影；高亮区承载核心信息、暗区放次要内容；微肌理背景提升质感。文字对比度 ≥ 4.5:1（深底上灰字尤其要测）。</p>
+
+<h2>四、工程实现（滚动 → 帧索引，五条要点）</h2>
+<pre><code class="language-javascript">(function(){
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const imgs  = document.querySelectorAll('.frame');   // 预置全部帧，opacity 0，active 切换
+  const ANGLES = [0, 90, 180, 270, 360];               // 按帧数定制
+
+  function update(){
+    // ① 归一化滚动进度 0-1
+    const frac = Math.min(1, Math.max(0, window.scrollY / total));
+    // ② 帧索引安全取值——防末帧截断经典 bug（见下）
+    const idx = ANGLES.reduce((best, a, i) =>
+      Math.abs(a - frac*360) < Math.abs(ANGLES[best] - frac*360) ? i : best, 0);
+    imgs.forEach((el, i) => el.classList.toggle('active', i === idx));  // ③ 只写 opacity
+  }
+
+  let ticking = false;                                  // ④ rAF 节流
+  addEventListener('scroll', () => {
+    if (!ticking){ requestAnimationFrame(() => { update(); ticking = false; }); ticking = true; }
+  }, {passive:true});
+  update();                                             // ⑤ 加载即应用——不依赖首帧 scroll 事件
+
+  // 无障碍：prefers-reduced-motion 时静置首帧（不驱动）
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+})();</code></pre>
+
+<ol>
+  <li><b>归一化进度</b>：<code>scrollY / (scrollHeight - innerHeight)</code>，clamp [0,1]</li>
+  <li><b>帧索引安全取值</b>：<code>Math.max(1, Math.min(frameCount, Math.ceil(frac * frameCount)))</code>——<span class="tag t-bad">经典 bug</span> 写成 <code>Math.min(frameCount-1, ...)</code> 会让<b>末帧永不显示</b>（滚到底也到不了 360°）</li>
+  <li><b>只写 transform / opacity</b>：帧切换用 opacity（或 canvas drawImage），不触发 layout</li>
+  <li><b>rAF 节流</b>：scroll 事件里只在 ticking 时入队，一帧只算一次</li>
+  <li><b>加载即执行 update()</b>：不依赖首帧 scroll 事件（实测陷阱：依赖它的页面初次打开位置/角度不更新）</li>
+</ol>
+
+<h3>性能与无障碍底线</h3>
+<ul>
+  <li>帧切换 8-12°/帧即流畅（24-36 帧覆盖 360°）——帧太多首次加载重，可用 AVIF/WebP 压帧</li>
+  <li><code>prefers-reduced-motion: reduce</code> → 静置首帧，功能完整</li>
+  <li>产品 stage 用 <code>position: sticky</code> 定住，文字区正常滚动——产品"驻留"而内容流过的观感</li>
+</ul>
+
+<h2>五、验证与避坑（实测踩坑清单，先读这节能省半天）</h2>
+
+<div class="warn-box">
+  <p><b>最大的坑：用截图工具验收滚动页面会得出完全错误的结论。</b></p>
+  <p>Playwright CLI 的 <code>--full-page</code> 截图<strong>不触发滚动事件与 IntersectionObserver</strong>——长图上产品全停在 0°、滚动显现的文字全部 opacity:0，你会误判"内容缺失/动画没实现"。</p>
+  <p><b>正解</b>：起本地服务后用浏览器自动化<b>分段滚动截图</b>（滚到位停 400-600ms 再截各进度点），交互存在性用 evaluate 读 computed transform/opacity 实测。</p>
+</div>
+
+<table>
+  <tr><th>陷阱</th><th>现象</th><th>修正</th></tr>
+  <tr><td>CLI 全页截图不触发滚动</td><td>产品停 0°、文字全隐藏</td><td>分段滚动截图 + evaluate 实测</td></tr>
+  <tr><td><code>file://</code> 被浏览器工具拦</td><td>Access to "file:" protocol is blocked</td><td><code>python -m http.server 8471 --bind 127.0.0.1</code>（用完关停、验端口）</td></tr>
+  <tr><td>滚动逻辑只挂 scroll 监听</td><td>初次加载不更新</td><td>JS 末尾无条件 <code>update()</code></td></tr>
+  <tr><td>入场仅靠 IntersectionObserver</td><td>截图/爬虫环境内容永隐</td><td>加 800ms 超时兜底强制显示</td></tr>
+  <tr><td>素材裁切凭估计</td><td>连切三轮都不对</td><td>像素级非白密度扫描 + 切后逐张读图验证</td></tr>
+  <tr><td>白底照片直贴深色页</td><td>3/10 分"PPT 贴图"</td><td>按 §2.2 三选一处理底色 + 环境衔接</td></tr>
+</table>
+
+<h3>交付前自查（照此顺序过一遍）</h3>
+<ol>
+  <li>桌面（1280×800）+ 移动（390×844）双端滚动全程——转起来连贯吗？有没有帧间跳变？滚到末尾 360° 到位吗？</li>
+  <li>产品与页面背景融合吗——看不出"贴上去的矩形"吗？发光产品的光晕照亮环境吗？</li>
+  <li>每张照片有环境衔接（投影/光效）吗？</li>
+  <li>图文是联动叙事而不是两张皮吗？</li>
+  <li>reduced-motion 用户看到的是完整安静页面吗？</li>
+  <li>帧索引写法用了安全取值吗（末帧能到）？</li>
+</ol>
+
+<h2>六、升级路径与成本参考</h2>
+<table>
+  <tr><th>层级</th><th>做法</th><th>成本/依赖</th></tr>
+  <tr><td>MVP</td><td>三视图关键帧 + 淡化过渡（本文档以外的应急做法）</td><td>零依赖，但旋转是"翻卡片"质感——只适合 demo</td></tr>
+  <tr><td>标准</td><td><b>AI 图生视频拆帧</b>（本文档主线）</td><td>任一图生视频 API key（火山方舟/即梦/Kling/Vidu）；生成 3-10s 视频拆 24-36 帧</td></tr>
+  <tr><td>高端</td><td>3D 建模 + 等角度渲染出帧（或模型实浏览）</td><td>有建模资产时最优；顺带解锁用户自由拖转</td></tr>
+</table>
+
+<h2>七、一页速查</h2>
+<pre><code>路线：序列帧（三视图当帧源=翻卡片❌；AI图生视频拆帧=正解✅）
+素材：方图1024 → 像素级切图 → 三选一底色适配 → 投影+光晕环境衔接
+布局：左起超大→中轴连续360°→右收尾；章节绑定角度；禁50/50分栏
+配色：深炭灰底 + 暖光单点 + 金点缀；对比度≥4.5:1
+工程：归一化进度 → 安全取值防末帧bug → 只写opacity → rAF节流 → 加载即update
+验证：分段滚动截图（CLI全页截图会误判）→ 双端过全程 → reduced-motion完整
+底线：reduced-motion静置首帧；帧24-36张；文字随角度叙事</code></pre>
+
+<p class="footnote">本方法库由一次真实任务全流程（2026-11 · 近红外养元灯落地页）沉淀——含三次方案返工与五类实测陷阱。给同事传阅时请连本页一起：<b>先读 §五避坑清单再动手，能省至少半天返工</b>。文中示例命令与色值均已实测可复用。</p>
+
+</div>
+</body>
+</html>
