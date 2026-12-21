@@ -2,7 +2,7 @@
 
 前端设计全流程 skill：两段访谈夹知识调研 → 方向卡选定 → 三大契约落地 → 十道门禁 → 完工闸 3 轮收工 → 视觉闭环复检 → 交付。
 
-- **当前版本**：`2.31.0`（dogfood 实战验收：门禁静态层三盲点修复 + 素材契约强化）；开发态，不是发布态
+- **当前版本**：`2.31.1`（调研问卷补「先设计后文案」选项）；开发态，不是发布态
 - **开发位**：本目录（`skill开发/.agents/skills/super-frontend-design/`，全仓唯一入库的 skill）
 - **发布位**：`skill开发/releases/sfd-release/super-frontend-design/`（独立仓库，分支 `main`，origin = 专仓 `harryopo/super-frontend-design`）
 - **部署位**：`~/.zcode/skills/super-frontend-design`（≡ `~/.agents`，Junction 同位）
