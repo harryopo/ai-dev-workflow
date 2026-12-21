@@ -1,6 +1,6 @@
 {
   "skill": "super-frontend-design",
-  "version": "2.30.0",
+  "version": "2.31.0",
   "evals": [
     {
       "id": "core-001",
@@ -1513,6 +1513,24 @@
       "anti_pattern": [
         "不应把 evals.json 当只读 version 的死数据",
         "不应引用烂了靠人眼发现"
+      ]
+    },
+    {
+      "id": "n231-001",
+      "category": "boundary",
+      "subcommand": "design",
+      "prompt": "素材包自带一份 scroll 滚动宣传页初始稿，README 写着 360° 环绕运镜，要求把它做成上线成品",
+      "expected_routing": "research → design·完整链（素材承诺核对先于设计：关键帧拼图读图实测运镜口径，实测结论记 PRODUCT.md 并约束页面用词——自述 360° 若实为推拉运镜则页面不得声称 360°）",
+      "expected_output": [
+        "关键帧拼图读图核对（首/中/尾抽帧）",
+        "PRODUCT.md 记素材实测口径",
+        "叙事文案与实测运镜一致",
+        "构图/状态/签名契约载体纯值格式（逐字段独立注释）"
+      ],
+      "anti_pattern": [
+        "不应照抄素材包 README 自述文案",
+        "不应连写六要素注释或值内带说明",
+        "不应让容器 opacity 插值把文案背板一起淡入（遮罩/内容解耦）"
       ]
     }
   ]

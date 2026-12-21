@@ -105,6 +105,8 @@ def parse_states(src):
     for m in STATES_MARKER_CSS.finditer(strip_html_comments(src)):
         body = m.group("body")
         carriers.add("css")
+        # 同 HTML 载体：剥括号注解后才 tokenize
+        body = re.sub(r"（[^）]*）|\([^)]*\)", " ", body)
         for tok in re.split(r"[,，、\s]+", body):
             tok = tok.strip().lower()
             if tok:
@@ -112,6 +114,9 @@ def parse_states(src):
     for m in STATES_MARKER_HTML.finditer(src):
         body = m.group("body")
         carriers.add("html")
+        # 先剥全角括号注解：<!-- states: static（说明文字） --> 是高频自然写法，
+        # 不剥会把说明切成假状态 token（2026-12-21 dogfood 实录：declared=4 伪告警）
+        body = re.sub(r"（[^）]*）|\([^)]*\)", " ", body)
         for tok in re.split(r"[,，、\s]+", body):
             tok = tok.strip().lower()
             if tok:

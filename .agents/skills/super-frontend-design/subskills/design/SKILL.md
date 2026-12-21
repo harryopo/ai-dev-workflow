@@ -553,7 +553,7 @@ python scripts/search.py design-system saas          # 产品类型：saas/e-com
 **落地 3 条硬约束**：
 
 1. **六项必须全写**——缺任一项视为未落地。六要素字段定义（heading-anchor / body-columns / divider / imagery / entrance / focus-hierarchy）与逐项落地判据 → `references/composition-contract.md`
-2. **必须写进代码**——与 macrostructure stamp 同文件同区，逐项一行：有独立 CSS 写 **CSS 顶部**（`/* composition: heading-anchor=各模块内 */` 等六行）；Tailwind / 单文件 HTML 写 **HTML 注释**（`<!-- composition: ... -->`）——门禁两种载体都认；Vue SFC 双载体可混用，同一要素只声明一次（重复取首见）
+2. **必须写进代码**——与 macrostructure stamp 同文件同区，**逐字段独立一条注释**（六条，勿连写成一行）：有独立 CSS 写 **CSS 顶部**（`/* composition: heading-anchor=各模块内 */` 等六行）；Tailwind / 单文件 HTML 写 **HTML 注释**（`<!-- composition: heading-anchor=值 -->` 六条）——门禁两种载体都认；Vue SFC 双载体可混用，同一要素只声明一次（重复取首见）。**值必须纯**：`focus-hierarchy=1` 合法、`focus-hierarchy=1（说明）` 判非法——说明文字另起普通注释（dogfood 实录：连写只解析出 1/6、带说明值判非法、states 带说明产伪 token）
 3. **声明必须与实现一致**——标记只是对账锚点不是通行证：声明"负间距/留白"就得真有负 margin 或大间距；声明 `单栏 65ch` 就得有量级约束；声明 `focus-hierarchy=1` 首屏就不得有两个同级焦点
 
 **视觉重心（focus-hierarchy）取值唯一依据**：`1`=首屏唯一焦点（Marquee Hero / Stat-Led / Photographic / Manifesto / Type Specimen）；`2`=主焦点+次焦点区（Bento Grid / Workbench / Split Studio / Feature Stack / Narrative Workflow）；`3`=三级焦点（Catalogue / Ecosystem Index / Portfolio Grid / Component Playground）。层级由 macrostructure 决定不由内容决定——选 Stat-Led 就必须让巨型数字成为唯一焦点；**同屏同级焦点 ≤ 1**；B 端 Operate 默认 `3`（信息密度是优点）但仍需声明。
@@ -586,7 +586,7 @@ python scripts/search.py design-system saas          # 产品类型：saas/e-com
 **落地 3 条硬约束**：
 
 1. **声明必须与派生表一致**——`moderate` 只声明 `loading` 一个也算没落地
-2. **必须写进代码**——载体同构图契约（CSS 顶部或 HTML 注释）：`/* states: loading,empty,error */`
+2. **必须写进代码**——载体同构图契约（CSS 顶部或 HTML 注释）：`/* states: loading,empty,error */`——标记内只写状态名（v2.31 起解析器剥括号注解，但说明仍应另起注释）
 3. **声明的状态必须有实现证据**——标记不是通行证。`state_check.py` 逐状态找证据（类名 / `data-state` / 文案），找不到就 FAIL。**不要为了过门禁堆标记**：写了声明但代码里没有任何加载态实现，比不写更糟——它让门禁从"防漏"退化成"看会不会抄"
 
 **落地自检**：派生表要求的状态都声明了？每个声明状态有实现证据（骨架屏 / 空态文案 / 重试入口）？骨架屏占位与真实内容对位、内容回来不跳版？错误态说清"发生了什么 + 能做什么"？筛选无结果与数据为空是分开的两个空态（前者提示"换个筛选条件"）？

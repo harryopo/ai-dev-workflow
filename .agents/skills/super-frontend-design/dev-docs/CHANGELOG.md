@@ -2,6 +2,18 @@
 
 > 开发态档案（发布包不含）。格式：动机 → 改动 → 验证。新版在前。
 
+## v2.31.0（2026-12-21）dogfood 实战验收——门禁静态层三盲点修复 + 素材契约强化
+
+**动机**：交接文档 §9.1 最大遗留（真实项目 dogfood）以「近红外灯滚动宣传页」落地：完整 research(3 轮) → design-context → design → 视觉闭环(5 轮) → 完工闸(exit 0)。真实复杂度下发现 skill 8 项改进点，本版消化其中代码与文档面。
+
+**改动**（全部源自 dogfood 实录，台账见 workbench dogfood 区 README）：
+- layout_scan 静态层三盲点：L3 识别 clamp() 字号（取上限）+ display 级（≥48px）行高豁免 + 触控按钮（min-height≥44px）垂直居中豁免；L4 仅判 px 绝对值（em/rem 相对单位交渲染层）——三类正当排版被误拦的根修
+- state_check：声明 tokenize 前剥全角/半角括号注解（"static（说明）"不再切成伪状态 token）
+- 契约载体"纯值"格式强化：design Step 1.6/1.7 写明逐字段独立注释、值内不带说明（连写只解析 1/6 与伪 token 均为实测）
+- 视觉知识沉淀：visual-loop §6 新增两条缺陷速查（遮罩/内容透明度解耦——fade 中段背板穿透；素材承诺核对——自述≠实况）；media-craft §2 前置"素材承诺核对"指引
+- 测试：新增 tests/test_layout_scan_rules.py（6 用例：三豁免 + 两对照拦截）；evals +1（n231-001 素材契约全链）→ 92 条
+
+**验证**：audit 44 全过；run_evals 92 三层全绿；9 套契约测试 + mutation 红队全绿；dogfood 产物完工闸 exit 0（机检全绿 + 视觉闭环 5 轮截图存档 r1-r5）。
 ## v2.30.0（2026-12-21）工程化断点修复——评测集回归 + 契约样本 + 编排自检 + CI
 
 **动机**：交接文档 §9.5 登记的五个工程化断点：89 条 evals 是"只被读 version"的死数据（无 runner）、audit_integrity 不在 gates_all 编排（工具链失真时门禁结果不可信）、pass-data.yaml 契约字段链仓库内零实例（文档说一套没有防烂参照）、无 CI（全仓无 .github）、visual_diff 在编排器里硬跳过。用户拍板 v2.30 主题 = 工程化断点修复（dogfood 留待后续，近红外灯素材已登记）。

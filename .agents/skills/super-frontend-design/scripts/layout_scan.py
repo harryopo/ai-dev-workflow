@@ -84,8 +84,26 @@ def static_scan(html_text):
                 issues.append(Issue("L2", WARN, i, "定高+overflow:hidden 且行内含文本，疑似裁切（渲染层复核）"))
         # L3/L4 静态层：行内 font-size 与 line-height 同现
         fs = re.search(r"font-size\s*:\s*([\d.]+)(px|rem|em)", line)
+        fs_clamp = re.search(r"font-size\s*:\s*clamp\(\s*([\d.]+)px[^)]*,[^,]*,\s*([\d.]+)px\s*\)", line)
         lh = re.search(r"line-height\s*:\s*([\d.]+)(px|rem|em|)", line)
-        if fs:
+        # display 级字号（≥48px，含 clamp 取上限）：巨字/水印数字 line-height:1 是正确排版，
+        # 不按中文正文标准判（2026-12-21 dogfood 实录：96-180px 章节数字与签名巨字被误拦）
+        display_px = 0.0
+        if fs_clamp:
+            try:
+                display_px = max(float(fs_clamp.group(1)), float(fs_clamp.group(2)))
+            except ValueError:
+                display_px = 0.0
+        elif fs:
+            try:
+                display_px = float(fs.group(1))
+            except ValueError:
+                display_px = 0.0
+        # 触控/按钮垂直居中模式：min-height≥44px + line-height:1 是标准居中写法，豁免
+        is_touch_btn = re.search(r"min-height\s*:\s*([4-9]\d|\d{3,})px", line) is not None
+        if fs and fs.group(2) == "px":
+            # 仅判 px 绝对值；em/rem 相对单位无父上下文不能换算（.38em 组排字实为 42px 级），
+            # 静态层跳过、交渲染层（2026-12-21 dogfood 实录第 3 案静态层盲点）
             px = _num(fs.group(0))
             if px is not None and px < 10:
                 issues.append(Issue("L4", FAIL, i, "字号 %.0fpx < 10px 阻断线" % px, "≥12px，正文 15-17px"))
@@ -93,7 +111,7 @@ def static_scan(html_text):
                 issues.append(Issue("L4", WARN, i, "字号 %.0fpx < 12px 告警线" % px))
             if lh and fs and lh.group(2) in ("", "px") or (lh and lh.group(0).strip().endswith(("0", "5")) is False):
                 pass  # 数值行高按渲染层精确判，静态层只抓无单位明显过紧
-        if lh and fs is None and lh.group(2) == "":
+        if lh and fs is None and lh.group(2) == "" and not is_touch_btn and display_px < 48:
             try:
                 ratio = float(lh.group(1))
                 if ratio < 1.10:
