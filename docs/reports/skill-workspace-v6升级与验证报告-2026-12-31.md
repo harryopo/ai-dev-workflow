@@ -190,3 +190,61 @@
   - 干净发布分支 `work/skill-workspace`（基于远端 `origin/master` 切出，不包含本地未推送的 9 个记忆线提交）已建立包代码本地提交；本次追加的归档修复与三份 `docs/` 报告亦在干净工作树中完成本地门禁、测试与敏感扫描后提交。
   - **GitHub `git push` 尚未执行**（因触发用户关于额度授权的边界提醒，暂停待用户明确点头；`git push` 本身为纯 Git 网络操作，不消耗任何模型额度）。
 - 未完成且保持未完成状态：**完整 6 场景双臂模型盲评票数裁决、20 条触发路由新旧对比实测**。本报告不将未完成的实验写成已完成，亦未使用任何半截盲评票（实际上投票阶段从未启动）。
+
+
+---
+
+## 十、第三轮增强：开发到检查一体化流水线与深层自包含修复（纯本地确定性工具，零模型额度）
+
+> 背景与纪律：用户明确要求“继续完善其它的工作，最终要看到很牛的 skill 开发到检查的一体化 skill”，同时立下“绝不动用户 Codex、跑模型任务用子 agent”的硬红线。本轮全部开发、测试、安全验证与部署同步均只使用本地 Python 标准库脚本和本地离线缓存的官方 `agentskills validate`（`uvx --offline`），**未调用 Codex 或任何外部模型、未消耗任何模型额度**。本节数据代表本包**当前最新状态**（前文出现的 33 / 34 passed 为对应阶段的历史记录，本节全量测试为最终数）。
+
+### 10.1 从“工具拼盘”升级为“一条龙闭环”
+
+升级前各工具分散在六七个入口，需要使用者自己记得先跑哪个再跑哪个，且存在两个体验断层：没有可信的标准骨架生成器、没有确定性的自动化安全初筛器。本轮补齐两个核心模块与一条总线：
+
+| 新增组件 | 作用 | 关键设计保证 |
+| --- | --- | --- |
+| `scripts/pipeline.py`（子命令 `init` / `inspect` / `release`） | 开发、检查、发布部署一体化总线 | 纯标准库；直接编排复用 `check.py`、`release_clean.py`、`deploy_skill.py` 不另造第二套规则；支持 `--json` 与 `--report-md` |
+| `pipeline.py init` | 生成无占位垃圾的标准骨架并立即自检 | `SKILL.md`（字符串版本 `metadata.version`）+ 匹配的 `CHANGELOG.md` + 可选官方 schema `evals/`；自动安全转义含 `: ` 和引号的 `description`；非空目录拒绝覆盖；生成即跑 `inspect` 闭环 |
+| `pipeline.py inspect` | 一次聚合 6 个确定性只读模块 | 机械门禁、安全初筛、纯 `compile()` 语法检查（**绝不执行被检脚本**）、触发集正负/重复补充检查、非破坏导出预览、离线 `uvx --offline agentskills validate`（无缓存如实标 `skipped` 不算 pass 也不误伤离线用户） |
+| `pipeline.py release` | 前置体检 -> 非破坏导出/打包 -> 可选部署 | `inspect` 有 ERROR 立即 fail-fast（实测恶意样本**零导出/归档/部署副作用**）；导出与归档默认排除根 `evals/`（`--keep-evals` 保留）、默认保留 `CHANGELOG.md`；部署默认 dry-run，显式 `--apply` 才写安装位 |
+| `scripts/security_scan.py` | 确定性静态安全初筛器 | Python AST **文件内跨函数污点追踪**（变量赋值、函数返回值、参数传递、`base64` 编码包装进入 `data`/`files` 等载荷；区分官方 API `Authorization` 头鉴权与外发 body）；硬编码密钥、混淆 `exec/eval`、`curl|sh`/`irm|iex`、根目录 `rmtree`、`pickle`/`yaml.load`/`verify=False`/`shell=True`、提示词注入话术（带教学/否定/引号语境消歧）、`allowed-tools` 能力一致性；**严格只用 `SAFE/WARNING/DANGER/BLOCK` 四档标签**；证据中的密钥**自动打码** |
+| `flows/pipeline.md` + 根/子技能路由接线 | 完整使用说明、规则表与边界声明 | 根 `SKILL.md` 维持精简（124 行）；子技能文档只提模块名不带 `scripts/` 前缀，保护独立子包引用语义清晰 |
+
+同时把用户的额度红线写进了本 skill 自身的核心原则（`SKILL.md` §一.6、`flows/optimize.md`、`flows/pipeline.md`）：今后按本 skill 工作的 Agent 也会被告知“模型评测前须单独确认额度、未经明确允许绝不调用用户 Codex、子 agent 同样禁止借道调用 Codex”。
+
+### 10.2 本轮开发到检查现场又抓出并根治的 3 个深层真缺陷（不走过场）
+
+在把流水线真正跑通到子包内部和安装位内部时，自审闭环又抓到并修复了 3 个此前外层测试漏掉的深层缺陷：
+
+1. **子技能独立闭包里的脚本一运行就崩（存量 P1 级打包缺陷）**
+   - **证据（修复前最小复现）**：原 `build_export_manifest` 只要 `.md` 提到整个 `scripts/` 目录就把目录内脚本全收进子包，但 `CODE_PATH_IN_MD` 前缀不含 `gates`/`tools`，也完全不跟踪 `.py` 脚本之间的 import 与内部调用依赖。实测独立导出的 `skill-dev` 子包内直接运行自带的 `scripts/release_clean.py --check` 退出码为 **1**，报错：`SkillError: 找不到 frontmatter 解析器模块：.../skill-dev/gates/fm_parser.py`（`import _skill_common` 本身在模块顶层加载解析器时就会崩溃）。此前验证只在外层跑门禁和 `agentskills validate`（只查 `SKILL.md`），从未在子包内部执行过它自带的脚本。
+   - **根因级修复**：`_skill_common.build_export_manifest` 升级为**文档引用闭包 + 脚本依赖闭包**两阶段不动点收敛：解析每个被收集 `.py` 的 AST 本地 import（排除标准库），扫描脚本内引用的 `.py` 文件名以及 `.sh`/`.ps1` 包装器对应核心脚本，连同 `gates`/`tools` 路径引用一并收齐，并做包根防逃逸与缓存目录排除校验。
+   - **锁定契约的新测试**：`test_subskill_standalone_closure_scripts_run_inside_export` 导出两个子技能后，**直接进入子包目录内部**运行其自带的 `release_clean.py --check`（rc=0）、`release_clean.py --archive`（rc=0 且包结构正确）、`gates/check.py --level strict`（0 发现）、`pipeline.py inspect`（`verdict=pass`、`safety_label=SAFE`）全部实跑通过。修复后 `skill-dev` 独立包 27 文件、`skill-review` 独立包 24 文件，均独立通过官方 `agentskills validate`。
+2. **干净安装位自检被误判为“缺评测集的开发源码”（上线后才暴露的策略冲突）**
+   - **证据**：按规则剔除根 `evals/` 部署后的安装包仍含 `flows/` 和 `subskills/`，`pipeline.py inspect` 默认 `policy=auto` 识别为 `workbench` 后，原 `check.py` `root_req = POLICY == "workbench"` 要求必须存在 `evals/evals.json` 和 `evals/trigger_evals.json`，导致**两个真实安装位现场自检都报 2 条 ERROR、verdict=fail**。
+   - **最小精确修复**：`check.py` `check_evals` 改为 `root_req = POLICY == "workbench" and (ROOT / "evals").is_dir()`——根 `evals/` 目录存在（源码开发树，或被删了一半的不完整目录）时仍强制两文件齐全与正负例约束；已整体剔除根 `evals/` 的干净部署/导出成品允许无测试集目录，其余版本对账、卫生、预算等 workbench 规则不变。
+   - **双向回归测试**：`test_deployed_install_without_root_evals_passes_and_partial_dir_fails` 真部署本包到临时安装目录验证默认 `policy=auto` 自检 `pass`；再人为造一个只含 `evals.json` 的空 `evals/` 目录验证仍判 `fail`（半残目录不能蒙混过关）。
+3. **安全初筛器自身的三类误报/漏报在自测中暴露并当场修正**
+   - 自扫时发现安全教学文档（`skill-review` 中“提示词注入：让 Agent……”）被判为注入话术；攻击链先解码赋变量再 `exec(变量)`、跨函数 `load_secret() -> wrap() -> send_out()` 传递曾漏检；初版上下文窗口过窄。经迭代修正（跨函数返回值+参数污点不动点、解码变量追踪、40 字上下文 + 分类定义句消歧），最终达到下述双向基线。
+
+### 10.3 最终验证证据台账（本轮全部真实执行，命令退出码齐全）
+
+| 验证项 | 实际结果 | 退出码 |
+| --- | --- | --- |
+| 严格门禁 `--level strict --profile spec` 与 `--profile claude-code`（本包根目录） | 均为 **0 ERROR / 0 WARN**；根 `SKILL.md` 124 行 | 0 |
+| Miniconda Python 3.13.5 全量 pytest（`test_check.py` + `test_scripts.py` + `test_pipeline.py`） | **`50 passed, 2 subtests passed`**（0 failed / 0 skipped） | 0 |
+| 豆包沙箱纯标准库 Python（无 PyYAML / 无 pytest）直跑 `unittest` 三套测试文件 | `test_check.py` OK（17 项，仅 PyYAML 差分 1 项按设计跳过）、`test_scripts.py` 18 项 OK、`test_pipeline.py` 15 项 OK | 全 0 |
+| 系统 Python 3.14 直跑 `test_scripts.py` 与 `test_pipeline.py` | 18 项 OK、15 项 OK | 0 |
+| 本包自身体检 `pipeline.py inspect .`（含离线官方校验，未加 `--no-external`） | `verdict=pass`、`safety_label=SAFE`、6 模块全 `pass`、`skipped=0`、0 发现 | 0 |
+| 独立子包导出（`skill-dev` 27 文件、`skill-review` 24 文件） | 子包内部自带脚本全部实跑通过（见 10.2），外层官方 `agentskills validate` 对两者均返回 `Valid skill` | 全 0 |
+| 归档打包 `release_clean.py --archive` 后解压官方校验 | 解压后 `<name>` 根目录通过 `agentskills validate` `Valid skill`（默认含 `CHANGELOG.md`、不含根 `evals/`） | 0 |
+| 安全初筛正反向对照实测 | 本包自扫 `SAFE`（0 误报）；合成多跳私钥外发+混淆 exec+管道+注入+硬编码 Key 样本判 `BLOCK` 且密钥完全打码；API Key 作 `Authorization` Bearer 发往 `api.openai.com` 的正常客户端判 `SAFE`（0 误报） | — |
+| 不执行被检代码实证（陷阱脚本） | 被检 `.py` 顶层写标记文件的代码经 `inspect` 后标记文件**未生成**（`compile()` 只编译不执行） | — |
+| 安装位部署与现场运行 | 两个物理安装目录（工作区 `.agents/skills/skill-workspace` 与用户级 `~/.agents/skills/skill-workspace`，Junction 同源已按物理路径去重）均已部署最新版（各 54 文件，源目录未动 `CHANGELOG.md` 版本记录），旧版自动备份于 skills 目录外；**在两个安装位现场运行 `pipeline.py inspect`（含离线官方校验）均 `verdict=pass`、`safety_label=SAFE`、0 发现、0 跳过** | 0 |
+| 包卫生 | 源包内 `__pycache__` / `.pytest_cache` / `.pyc` 残留数为 **0** | — |
+
+### 10.4 安全初筛器与流水线的能力边界（诚实声明）
+
+- **E0 确定性工具 ≠ 模型语义审查**：`security_scan.py` 能高效拦住明显的外泄链、混淆执行和注入话术，但跨多文件的复杂污点链、动态 `getattr` 反射、自然语言暗示型恶意指令仍是静态规则盲区；0 命中/`SAFE` 绝不能替代 `skill-review` 的人工逐行阅读（`security.md` 已记录纯规则召回上限）。
+- **触发评测与 E2 盲评仍未跑模型实测**：`evals/evals.json`（8 条）与 `trigger_evals.json`（20 条）schema 与覆盖检查已纳入流水线自动检查，但按用户红线，**本轮未跑任何真实模型生成对照或模型评委盲评**。后续若用户想看模型维度的效果提升数据，推荐按用户指定的方式**使用宿主平台原生委派机制起子 agent**（先单独向用户说明所用模型通道、任务数与预算规模并取得同意；全程绝不触碰用户的 Codex CLI）。
