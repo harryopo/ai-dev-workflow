@@ -242,10 +242,8 @@ def cmd_archive(args, source: Path) -> int:
     archive.parent.mkdir(parents=True, exist_ok=True)
     args.anchor_parent = archive.parent
     staging, manifest = _build_staging(source, args, exclude_root_evals)
-    top_name = args.subskill.split("/")[-1] if args.subskill else source.name
-    if args.subskill:
-        # 独立子技能包目录名必须与 name 一致，取子技能目录名
-        top_name = Path(args.subskill).name
+    # zip 顶层目录名必须与 SKILL.md 的 name 一致（源文件夹名可能是任意克隆目录名）
+    top_name = _resolve_skill_name(manifest)
     tmp_zip = archive.with_name(f".{archive.name}.tmp-{os.getpid()}")
     try:
         with zipfile.ZipFile(tmp_zip, "w", zipfile.ZIP_DEFLATED) as zf:

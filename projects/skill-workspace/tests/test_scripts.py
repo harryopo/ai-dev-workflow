@@ -165,6 +165,23 @@ class TestReleaseClean(TempBase):
         backups = list(dest.parent.glob(f".{dest.name}.prev-*"))
         self.assertTrue(backups and (backups[0] / "old.txt").is_file(), "覆盖前必须保留旧目录备份")
 
+    def test_archive_top_dir_uses_frontmatter_name_not_folder_name(self):
+        # 源文件夹名与 frontmatter name 不一致时（如 git clone 目录），归档顶层目录仍必须等于 name
+        parent = self.tmp / "cloned"
+        parent.mkdir()
+        src = make_valid_skill(parent, "real-skill-name")
+        renamed = parent / "cloned-repo-folder"
+        src.rename(renamed)
+        arc = self.tmp / "out" / "named-archive.skill"
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            rc = release_clean.main(["--source", str(renamed), "--archive", str(arc)])
+        self.assertEqual(rc, 0)
+        with zipfile.ZipFile(arc) as zf:
+            names = zf.namelist()
+        self.assertTrue(names, "归档不能为空")
+        self.assertTrue(all(n.startswith("real-skill-name/") for n in names), f"归档顶层目录应等于 frontmatter name，实际：{names[:3]}")
+        self.assertIn("real-skill-name/SKILL.md", names)
+
 
 class TestDeploySkill(TempBase):
     def test_dry_run_apply_atomic_replace_and_rollback(self):
