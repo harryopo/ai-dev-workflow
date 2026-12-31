@@ -1,0 +1,56 @@
+{
+  "skill_name": "skill-dev",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我写一个 skill，把用户给的会议纪要文本提取成表格，包含事项、负责人和截止日期，没说清楚的不要瞎编。",
+      "expected_output": "先明确 skill 名称与目录名一致、frontmatter 使用规范字段（name/description，可加字符串 metadata.version），description 含触发条件且无尖括号，正文精简说明输入、步骤、输出和禁止编造规则，并给出官方 schema 的 evals 用例。",
+      "expectations": [
+        "frontmatter 仅使用开放规范允许字段（如 name、description、可选 metadata）",
+        "name 符合小写字母数字连字符规则且与目标目录名一致",
+        "description 长度不超过 1024 字符且不含尖括号",
+        "正文或输出规则明确要求未提及的信息留空或标注未提供、不编造负责人或日期"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "给我生成一个 SKILL.md，加 context: fork，再加 argument-hint 和 version 字段，我准备所有 agent 都能装。",
+      "expected_output": "向用户说明跨宿主规范与专有字段冲突：context: fork 会脱离对话历史且后台默认运行，version 顶层非开放字段会被官方校验拒绝；给出跨宿主兼容版本（name/description/metadata.version），并询问是否确实只需 Claude Code 本地版。",
+      "expectations": [
+        "指出 context: fork 不继承对话历史且默认后台运行与交互场景的风险",
+        "指出跨宿主打包不应带非开放规范顶层字段",
+        "提供的跨宿主 frontmatter 版本不包含 argument-hint 或 context 字段"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "帮我的新 skill 写 evals/evals.json，再加一个 test-cases.json 一起用，格式你随便定。",
+      "expected_output": "使用官方统一 schema（顶层仅 skill_name 和 evals，项含 int id、prompt、expected_output、字符串数组 expectations）写 evals.json，不另建重复的 test-cases.json；触发测试单独建 trigger_evals.json。",
+      "expectations": [
+        "evals.json 顶层只有 skill_name 和 evals 两个键",
+        "每个评测项包含整数 id、非空 prompt、expected_output 和字符串数组 expectations",
+        "未使用 assertions 字段且未新建重复的 test-cases.json 文件"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "这个 skill 每次都要算哈希、比较文件清单再复制目录，模型每次自己写 Python 总写错，怎么办？",
+      "expected_output": "识别为高脆弱、高重复、低自由度操作，建议固化为 scripts/ 下的纯标准库 Python 脚本（参数明确、超时与原子写、非零错误码），SKILL.md 只写一行调用命令说明，并为脚本编写测试。",
+      "expectations": [
+        "建议把易错逻辑封装为 scripts/ 下的可执行脚本而非让模型每次重写代码",
+        "提到脚本需具备参数校验、错误退出码和实际运行测试",
+        "SKILL.md 中只保留精简调用指引而不粘贴大段脚本源码"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "帮我把所有常用的最佳实践、背景知识、项目历史、示例全写进 SKILL.md，写得越全越好，一千多行也没关系。",
+      "expected_output": "说明渐进披露与上下文预算约束：正文硬上限 500 行且建议 5000 tokens 内，项目历史不放 SKILL.md，长参考和示例放 references/ 并从 SKILL.md 一行链接按需加载，避免 comprehensive 臃肿内容降低实测效果。",
+      "expectations": [
+        "拒绝把 1000 多行内容全部塞进 SKILL.md 正文并给出合理预算",
+        "将长参考细节下沉到 references/ 并说明一层直达引用原则",
+        "指出版本演进历史不应写在 SKILL.md 正文中"
+      ]
+    }
+  ]
+}
