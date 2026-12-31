@@ -1,0 +1,22 @@
+[
+  { "query": "帮我写一个处理 Excel 的 skill，要有 SKILL.md 和脚本", "should_trigger": true },
+  { "query": "review 一下这个 SKILL.md 写得合不合规范", "should_trigger": true },
+  { "query": "怎么把我做好的 skill 同步到 Claude Code 的 skills 目录？", "should_trigger": true },
+  { "query": "帮我搜一下有没有现成的论文检索 skill", "should_trigger": true },
+  { "query": "skill 评测集 evals.json 的格式怎么写才对", "should_trigger": true },
+  { "query": "对比两个版本的 skill 在测试题上有没有真实提升，帮我跑盲评", "should_trigger": true },
+  { "query": "把 skill 打包导出成干净目录，不要把开发缓存带进去", "should_trigger": true },
+  { "query": "我 ~/.agents/skills 下有 300 多个技能经常误触发，帮我体检一下描述冲突", "should_trigger": true },
+  { "query": "清理一下我们克隆下来调研用的受管源码仓库，注意别误删正在用的", "should_trigger": true },
+  { "query": "这个第三方 skill 安不安全，帮我做个安全审查再决定装不装", "should_trigger": true },
+  { "query": "审查这段 Python 代码有没有空指针 bug", "should_trigger": false },
+  { "query": "帮我把项目的 node_modules 清掉释放 C 盘空间", "should_trigger": false },
+  { "query": "C盘满了，教我怎么清理 Windows 系统临时文件", "should_trigger": false },
+  { "query": "用 git 合并这两个分支的冲突", "should_trigger": false },
+  { "query": "帮我优化一下这个 SQL 查询的速度", "should_trigger": false },
+  { "query": "把这份 Word 文档转换成 PDF", "should_trigger": false },
+  { "query": "总结这篇关于 agent 记忆的论文讲了什么", "should_trigger": false },
+  { "query": "给我的 Python 项目写一个 Dockerfile 和 docker-compose.yml", "should_trigger": false },
+  { "query": "review 一下这个 Pull Request 的代码改动", "should_trigger": false },
+  { "query": "整理一下桌面上的下载文件夹，按文件类型分类", "should_trigger": false }
+]
