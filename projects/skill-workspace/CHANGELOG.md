@@ -26,6 +26,10 @@
 - `scripts/catalog_audit.py`：只读体检本地技能库规模、同名冲突、物理重复、保留名、frontmatter 错误、描述总字符预算（Codex 8,000 字符初始列表预算预警）与近邻描述重叠对，跨目录按物理路径去重。
 - `scripts/ratchet.py`：行为棘轮裁决（`verdict`）、A/B 盲评目录配对与密钥分离（`pair`）、投票严格校验与解盲汇总（`tally`）。
 - `scripts/source_cleanup.py` 与包装脚本：统一两段式状态机 `in-use -> releasable -> staged -> purge`，冷静期只按 `staged_epoch`（秒）计算而非目录 mtime，永久删除默认关闭；新增根目录/主目录/git 根/skill 根拒绝保护和重解析点防护。
+- `scripts/security_scan.py`：纯标准库确定性安全初筛器（Python AST 文件内跨函数污点追踪覆盖返回值与参数传递及编码包装，支持硬编码密钥自动打码、混淆执行、远程管道进 shell、不安全编码与提示词注入话术教学语境消歧、`allowed-tools` 能力一致性检查；严格沿用四档安全标签，默认排除并在报告中明示 `tests/`、`evals/` 夹具目录，绝不执行被检代码）。
+- `scripts/pipeline.py` 与 `flows/pipeline.md`：开发到检查到发布部署一体化编排入口（`init` 无占位骨架生成即自检、`inspect` 六模块只读聚合体检、`release` 前置体检 fail-fast + 非破坏导出/归档 + 默认 dry-run 部署）；Python 语法用 `compile()` 编译而不执行目标脚本；离线官方校验不可用时如实标 `skipped`；配套 `tests/test_pipeline.py` 回归测试。
+- **子技能闭包脚本自包含修复**：`_skill_common.build_export_manifest` 在文档引用闭包之上补齐脚本依赖闭包（`.py` 的 AST 本地 import 模块、脚本内字符串引用的 `.py` 目标与包装器对应核心脚本），并将 `gates`/`tools` 纳入路径识别前缀，保证独立子技能导出包内自带的 `release_clean`、`check.py`、`pipeline` 能在子包内部真正运行，而不仅是外层 `SKILL.md` 过校验。
+- **安装位成品自检策略自洽**：`gates/check.py` 的 `workbench` 策略改为按根 `evals/` 目录是否存在判定测试集强制要求——源码开发树与不完整的 `evals/` 目录仍强制两文件齐全；已按发布规范整体剔除根 `evals/` 的干净安装/导出成品可直接以 `--policy auto` 自检通过，其余版本对账、卫生与预算约束不变。
 
 ### 修复的历史缺陷（升级前实测复现）
 

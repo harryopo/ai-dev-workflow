@@ -7,12 +7,14 @@ frontmatter 解析统一调用唯一实现 gates/fm_parser.py，不维护第二�
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import hashlib
 import os
 import re
 import shutil
 import stat
+import sys
 import time
 from pathlib import Path
 
@@ -27,7 +29,8 @@ OPEN_SPEC_FIELDS = {"name", "description", "license", "compatibility", "metadata
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ROOT_RESOURCE_DIRS = ("flows", "knowledge", "rubric", "references", "scripts", "templates", "assets")
 TEXT_EXT = {".md", ".py", ".sh", ".ps1", ".json", ".yaml", ".yml", ".txt"}
-CODE_PATH_IN_MD = re.compile(r"(?<![A-Za-z0-9_])((?:flows|knowledge|rubric|references|scripts|templates|assets)/[A-Za-z0-9_./{}-]+)")
+CODE_PATH_IN_MD = re.compile(r"(?<![A-Za-z0-9_])((?:flows|knowledge|rubric|references|scripts|templates|assets|gates|tools)/[A-Za-z0-9_./{}-]+)")
+PY_BASENAME_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_-]*)\.py\b")
 
 
 class SkillError(Exception):
@@ -173,6 +176,70 @@ def _rel_files_under(base: Path, skip_excluded: bool = True) -> list[Path]:
     return out
 
 
+def _find_pkg_script(source_root: Path, current_file: Path, mod_or_file: str) -> Path | None:
+    """在包内查找脚本依赖文件（优先同级目录，再查 scripts/gates/tools），严格限制在源包内部且排除缓存目录。"""
+    fname = mod_or_file if mod_or_file.endswith(".py") else f"{mod_or_file}.py"
+    candidates = [
+        current_file.parent / fname,
+        source_root / "scripts" / fname,
+        source_root / "gates" / fname,
+        source_root / "tools" / fname,
+    ]
+    root_real = source_root.resolve()
+    for cand in candidates:
+        try:
+            real = cand.resolve()
+            rel_parts = real.relative_to(root_real).parts
+        except (ValueError, OSError):
+            continue
+        if not real.is_file() or any(part in EXCLUDED_DIR_NAMES for part in rel_parts[:-1]) or _is_excluded_file(real.name):
+            continue
+        return real
+    return None
+
+
+def _expand_script_dependencies(source_root: Path, manifest: dict[str, Path]) -> None:
+    """闭包收敛依赖：保证凡被收进清单的脚本在导出包里都能独立运行（含 import 模块与内部调用的脚本）。"""
+    source_root = source_root.resolve()
+    search_dirs = (source_root / "scripts", source_root / "gates", source_root / "tools")
+    for _ in range(32):
+        pending = False
+        for _rel, abs_p in list(manifest.items()):
+            suf = abs_p.suffix.lower()
+            if suf not in (".py", ".sh", ".ps1"):
+                continue
+            try:
+                text = read_text_lenient(abs_p)
+            except Exception:
+                continue
+            found_names: set[str] = set()
+            if suf == ".py":
+                try:
+                    tree = ast.parse(text)
+                    for n in ast.walk(tree):
+                        mods: list[str] = []
+                        if isinstance(n, ast.Import):
+                            mods.extend(a.name.split(".")[0] for a in n.names)
+                        elif isinstance(n, ast.ImportFrom) and n.level == 0 and n.module:
+                            mods.append(n.module.split(".")[0])
+                        for m in mods:
+                            if m and m != "__future__" and m not in sys.stdlib_module_names:
+                                found_names.add(m)
+                except SyntaxError:
+                    pass
+            found_names.update(m.group(1) for m in PY_BASENAME_RE.finditer(text))
+
+            for mod in sorted(found_names):
+                cand = _find_pkg_script(source_root, abs_p, mod)
+                if cand is not None:
+                    rel_key = cand.relative_to(source_root).as_posix()
+                    if rel_key not in manifest:
+                        manifest[rel_key] = cand
+                        pending = True
+        if not pending:
+            break
+
+
 def build_export_manifest(source_root: Path, subskill: str | None = None, include_changelog: bool = True) -> dict[str, Path]:
     """生成干净导出清单 {相对POSIX路径: 源绝对路径}，绝不修改源目录。
 
@@ -230,6 +297,7 @@ def build_export_manifest(source_root: Path, subskill: str | None = None, includ
                     if frel not in manifest and frel != "CHANGELOG.md":
                         manifest[frel] = target
                         pending = True
+    _expand_script_dependencies(source_root, manifest)
     return dict(sorted(manifest.items()))
 
 

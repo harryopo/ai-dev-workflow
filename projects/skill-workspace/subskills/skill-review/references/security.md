@@ -39,6 +39,8 @@ Cisco `skill-scanner`（`https://github.com/cisco-ai-defense/skill-scanner`）�
 
 因此：**“用几条正则扫一遍没报警”绝不能作为给 skill 判 SAFE 的依据**。正则适合找线索（URL、base64、`subprocess`、危险路径），最终判定必须靠代码语义阅读与数据流分析。
 
+工作台配套的确定性初筛脚本（位于完整工作台脚本目录下的 `security_scan.py`）在文本匹配之上补充了 Python AST 的文件内跨函数污点追踪（覆盖变量赋值、函数返回值与参数传递进入网络 `data`/`files` 等载荷，区分官方 API 鉴权头与外发 body）以及教学/否定语境消歧，且会自动给疑似密钥证据打码。它仍属于初筛层：跨文件调用链与动态反射调用是已知盲区，审查第三方 skill 时默认排除的 `tests/`、`evals/` 目录也应在需要时用 `--include-tests` 复核。
+
 ## 三、审查维度清单（逐项覆盖）
 
 ### A. 提示词注入与指令劫持

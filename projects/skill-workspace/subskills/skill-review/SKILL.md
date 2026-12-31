@@ -54,6 +54,11 @@ uvx --from skills-ref agentskills validate <被审目录>
 
 把门禁 ERROR/WARN 逐条归入规范/结构发现；**门禁通过不代表安全通过**（门禁只查结构与一致性，恶意脚本可以写得完全合规）。
 
+若在完整 `skill-workspace` 工作台内审查，可同时运行工作台脚本目录下的 `security_scan.py`（或 `pipeline.py` 的 `inspect`）做 AST 与数据流静态初筛，把结果作为线索清单辅助第 3 步阅读：
+- 初筛默认排除 `tests/`、`evals/` 目录，审恶意样本时建议加 `--include-tests` 复扫；疑似密钥证据已自动打码。
+- `DANGER`/`BLOCK` 命中项要按第 3 步核对代码通路，教学反例中的话术误报按 `references/security.md` 矩阵剔除。
+- **`SAFE` 或 0 命中绝不等同于无恶意**（纯静态初筛召回有限，跨文件与反射调用链不在覆盖内），第 3 步逐行语义阅读不可省略；最终四档安全标签由你按 `references/security.md` 综合判定。
+
 ### 第 3 步：逐文件语义安全审查（核心）
 
 按 `references/security.md` 执行：

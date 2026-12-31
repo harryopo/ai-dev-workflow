@@ -47,7 +47,7 @@ description: 设计、创建与迭代 AI Agent Skill（SKILL.md 及其脚本、�
 **禁止事项**：
 - 不为了凑目录结构创建空的 `scripts/`、`references/` 或示例占位文件；不需要的目录就不建。
 - 不在 skill 包里塞无关的 README 教程副本、构建缓存、`.research/` 或调研克隆的第三方整仓库（若所在项目工作区规范明确要求根 `README.md` 与 `CHANGELOG.md`，遵循项目规范）。
-- 不臆造“初始化脚本 `init_skill.py` 一定在某某包里”：Anthropic 与 OpenAI 的 `skill-creator` 脚本布局不同，已核实事实见 `knowledge/official-spec.md`。没有官方初始化脚本时直接按 `references/template.md` 手工创建目录和文件即可，干净可控。
+- 不臆造“初始化脚本 `init_skill.py` 一定在某某包里”：Anthropic 与 OpenAI 的 `skill-creator` 脚本布局不同，已核实事实见 `knowledge/official-spec.md`。没有官方初始化脚本时直接按 `references/template.md` 手工创建目录和文件即可，干净可控。若你当前运行在完整的 `skill-workspace` 工作台包内，也可使用工作台脚本目录下的 `pipeline.py`（`init` 子命令）生成无占位骨架并立即自检；独立导出的 `skill-dev` 包不含该模块，直接按上述模板创建即可。
 
 ### 第 3 步：编写 `SKILL.md`
 
@@ -137,6 +137,8 @@ uvx --from skills-ref agentskills validate <目标skill目录>
 ```
 
 遇到门禁报错先修源文件，**不要靠放宽门禁或加豁免注释蒙混过关**。所有 SKILL.md 改动都应复核：UTF-8 无 BOM、`name` 与目录名一致、无尖括号非法字符。
+
+若在完整工作台内开发，除上面门禁外还可运行工作台脚本目录下的 `pipeline.py`（`inspect` 子命令）一次完成门禁、静态安全初筛、纯编译语法检查与导出预览；所有检查都只读不执行你的目标脚本。
 
 ### 第 6 步：交付与后续迭代
 

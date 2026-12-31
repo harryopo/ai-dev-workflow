@@ -649,7 +649,8 @@ def _validate_trigger_evals(p: Path, add, required: bool):
 
 
 def check_evals(add):
-    root_req = POLICY == "workbench"
+    # workbench 开发态源码（含 evals/ 目录）强制两文件齐全；已整体剔除根 evals/ 的干净发布/部署成品允许无测试集目录
+    root_req = POLICY == "workbench" and (ROOT / "evals").is_dir()
     _validate_task_evals(ROOT / "evals" / "evals.json", add, root_req)
     _validate_trigger_evals(ROOT / "evals" / "trigger_evals.json", add, root_req)
     for sub_skill in sorted((ROOT / "subskills").glob("*/SKILL.md")) if (ROOT / "subskills").is_dir() else []:

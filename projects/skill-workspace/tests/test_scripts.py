@@ -182,6 +182,54 @@ class TestReleaseClean(TempBase):
         self.assertTrue(all(n.startswith("real-skill-name/") for n in names), f"归档顶层目录应等于 frontmatter name，实际：{names[:3]}")
         self.assertIn("real-skill-name/SKILL.md", names)
 
+    def test_subskill_standalone_closure_scripts_run_inside_export(self):
+        # 锁定闭包契约：凡收进独立子包的脚本（release_clean / pipeline / check）在子包内部必须真能运行
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        for sub in ("skill-dev", "skill-review"):
+            dst = self.tmp / "standalone" / sub
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                rc = release_clean.main(["--source", str(PKG), "--subskill", sub, "--export", str(dst)])
+            self.assertEqual(rc, 0, f"{sub} 子包导出失败")
+
+            self.assertTrue((dst / "gates" / "fm_parser.py").is_file(), "子包缺 gates/fm_parser.py（_skill_common 运行依赖）")
+            self.assertTrue((dst / "gates" / "check.py").is_file(), "子包缺 gates/check.py（发布门禁依赖）")
+            self.assertTrue((dst / "scripts" / "_skill_common.py").is_file(), "子包缺 scripts/_skill_common.py")
+
+            # 子包内部的 release_clean.py 自检查与打包必须真实可跑
+            r_chk = subprocess.run(
+                [sys.executable, "-B", str(dst / "scripts" / "release_clean.py"), "--source", str(dst), "--check"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120,
+            )
+            self.assertEqual(r_chk.returncode, 0, f"{sub} 子包内 release_clean --check 失败：{r_chk.stderr[-400:]}\n{r_chk.stdout[-400:]}")
+
+            arc = self.tmp / f"{sub}.skill"
+            r_arc = subprocess.run(
+                [sys.executable, "-B", str(dst / "scripts" / "release_clean.py"), "--source", str(dst), "--archive", str(arc)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120,
+            )
+            self.assertEqual(r_arc.returncode, 0, f"{sub} 子包内打包归档失败：{r_arc.stderr[-400:]}")
+            with zipfile.ZipFile(arc) as zf:
+                self.assertIn(f"{sub}/SKILL.md", zf.namelist())
+
+            # 子包自带的门禁脚本独立运行（--export-target 依赖 _skill_common，也一并测）
+            r_gate = subprocess.run(
+                [sys.executable, "-B", str(dst / "gates" / "check.py"), str(dst), "--profile", "spec", "--policy", "universal", "--level", "strict", "--json"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120,
+            )
+            self.assertEqual(r_gate.returncode, 0, f"{sub} 子包内自带 check.py 报错：{r_gate.stderr[-400:]}\n{r_gate.stdout[-600:]}")
+
+            # 若闭包含有 pipeline.py 与 security_scan.py，则它们在独立子包内自检也必须通过
+            if (dst / "scripts" / "pipeline.py").is_file():
+                r_pipe = subprocess.run(
+                    [sys.executable, "-B", str(dst / "scripts" / "pipeline.py"), "inspect", str(dst), "--no-external", "--json"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120,
+                )
+                self.assertEqual(r_pipe.returncode, 0, f"{sub} 子包内 pipeline inspect 报错：{r_pipe.stderr[-400:]}\n{r_pipe.stdout[-600:]}")
+                prep = json.loads(r_pipe.stdout)
+                self.assertEqual(prep["verdict"], "pass")
+                self.assertEqual(prep["safety_label"], "SAFE")
+
+
 
 class TestDeploySkill(TempBase):
     def test_dry_run_apply_atomic_replace_and_rollback(self):

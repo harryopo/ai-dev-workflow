@@ -19,14 +19,16 @@ metadata:
    - 安装需要绑卡/付费、或改动系统全局环境的依赖。
 4. **尊重用户明确指令**：用户说“不用生成文件 / 只在对话里回答 / 直接改”时遵从，不强制生成方案书、报告或额外交付物。
 5. **流行度与静态分都不等于效果**：仓库星标、下载量、9 维静态评分只作筛选与诊断参考，保留改动只看实测证据（见 `rubric/ratchet-mechanism.md`）。
+6. **模型额度与外部 CLI 红线**：运行真实模型生成或模型评委盲评前，须单独说明模型来源与调用规模并取得该次明确同意；未经明确允许绝不调用用户本机的 Codex（`codex` CLI）等外部模型工具消耗其额度，起子 agent 跑任务时同样禁止借道调用 Codex。
 
 ## 二、场景路由（按需加载，不要一次读完所有文档）
 
 | 用户诉求 | 先读文档 / 子技能 | 主要工具 |
 | --- | --- | --- |
+| 一键体检、开发到检查到发布一体化流水线 | [一体化流水线](flows/pipeline.md) | `scripts/pipeline.py`、`scripts/security_scan.py` |
 | 找现成 skill、选型、看生态有什么 | [搜索策略](flows/search-strategy.md)、[安装流程](flows/install.md) | `scripts/skill_search.py` |
-| 创建新 skill、从零写 SKILL.md | 子技能 [skill-dev](subskills/skill-dev/SKILL.md) | `gates/check.py`、`gates/test_check.py` |
-| 审查 skill 安全性、规范、质量 | 子技能 [skill-review](subskills/skill-review/SKILL.md) | `gates/check.py`、`subskills/skill-review/references/security.md` |
+| 创建新 skill、从零写 SKILL.md | 子技能 [skill-dev](subskills/skill-dev/SKILL.md)、[一体化流水线](flows/pipeline.md) | `scripts/pipeline.py init`、`gates/check.py` |
+| 审查 skill 安全性、规范、质量 | 子技能 [skill-review](subskills/skill-review/SKILL.md) | `scripts/pipeline.py inspect`、`scripts/security_scan.py` |
 | 迭代、跑评测、验证改动是否有效 | [优化与行为棘轮](flows/optimize.md)、[评估机制](rubric/ratchet-mechanism.md) | `scripts/ratchet.py`、`evals/` |
 | 发布前清洗、导出干净包、打压缩包 | [非破坏式发布](flows/release-clean.md) | `scripts/release_clean.py` |
 | 部署/同步到 Claude Code、Codex 等宿主 | [部署与同步](flows/deploy.md) | `scripts/deploy_skill.py`、`tools/export.py` |
@@ -43,8 +45,8 @@ metadata:
 2. **定位真值源**：确认正在修改的是源码真值目录，而不是安装位副本或缓存残留；升级前先备份原始快照到工作区临时/备份目录。
 3. **执行与验证**：
    - 修改 `SKILL.md` 保持正文精简（硬约束 500 行、建议 200 行内、估算低于 5,000 tokens），细节下沉到 `references/` 或包根共享文档。
-   - 运行机械门禁：`python -B gates/check.py <skill目录> --level strict`。
-   - 有 Python 脚本改动时运行测试：`python -B gates/test_check.py` 与 `python -B tests/test_scripts.py`（均支持标准库 `unittest` 直跑，也可用 `pytest`）。
+   - 一键体检：`python -B scripts/pipeline.py inspect <skill目录>`（聚合机械门禁、安全初筛、纯编译语法、触发集覆盖、导出预览与离线官方校验）；也可单独跑 `python -B gates/check.py <skill目录> --level strict`。
+   - 有 Python 脚本改动时运行测试：`python -B gates/test_check.py`、`python -B tests/test_scripts.py` 与 `python -B tests/test_pipeline.py`（均支持标准库 `unittest` 直跑，也可用 `pytest`）。
    - 需要验证真实效果时走 `flows/optimize.md` 的盲评对照流程，不用同一段上下文“假装两个独立评委”。
 4. **交付与边界说明**：清楚列出“已完成并验证”和“需用户确认后执行（部署覆盖安装位、git 提交、远端推送）”。
 
@@ -53,6 +55,12 @@ metadata:
 所有 `.py` 脚本均只依赖标准库，在**没有 PyYAML、没有 pytest、没有网络 API Key** 的环境中也能运行。路径变量不要用宿主私有占位符，统一用实际包根路径或相对包根的命令：
 
 ```bash
+# 0. 一体化入口：骨架生成即自检 / 一键体检 / 静态安全初筛 / 非破坏发布一条龙
+python -B scripts/pipeline.py init --dir /tmp/demo-skill --name demo-skill --description "整理会议行动项，缺失不编造。当用户提供会议记录时使用。"
+python -B scripts/pipeline.py inspect /path/to/skill --report-md /tmp/inspect-report.md
+python -B scripts/security_scan.py /path/to/skill --json
+python -B scripts/pipeline.py release /path/to/skill --archive /tmp/demo-skill.skill
+
 # 1. 严格机械门禁（默认检查本包；也可传任意 skill 目录）
 python -B gates/check.py --level strict
 python -B gates/check.py /path/to/other-skill --profile spec --policy universal --level strict --json
