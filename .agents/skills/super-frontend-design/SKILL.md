@@ -1,6 +1,6 @@
 ---
 name: super-frontend-design
-version: 2.31.1
+version: 2.32.0
 name_cn: 超级前端设计
 description_cn: 前端设计全流程工作台：两段访谈夹知识调研、方向卡选定、三大契约落地与十道门禁、完工闸 3 轮强约束收工，从需求到可运行代码一站式完成。
 description: 前端设计全流程工作台。调研驱动设计：两段访谈夹知识调研（Phase A 事实六问 → Phase B 知识调研与灵感浏览并发（播报+双通道搜索）→ Phase C 再访谈：灵感回流+调研所得追问+2-3 张方向卡选定）→ 设计上下文 → 生成艺术 → 主题系统 → UI实现 → 视觉验证闭环（渲染→截图→AI读图深检→返工→复截图对照循环到达标）→ 双代理审查，全程运行播报协议。调研是核心，无调研不设计。适用于：从零设计全新项目、中途重构已有界面、优化升级、美化升级、批量组件设计等所有前端设计场景。集成 hallmark 双代理审查、Craft Floor 26 条规则、命令式优化接口。触发词：设计、UI、UX、前端、落地页、海报、艺术、品牌、主题、dashboard、生成艺术、p5.js、配色、字体、审查UI、深度审查、设计上下文、polish、bolder、quieter、distill、harden、animate、重构、改造、升级、优化界面、美化页面、按现有风格重构、统一风格。对话微意图（增量调用）：太空了、太挤、太花哨、不够醒目、再打磨、动一下、加个动画、换个暖色、像AI做的、照这个改、截图看看。
@@ -233,8 +233,8 @@ research（需求调研+参考搜索）→ design-context（设计上下文初�
 11. **构图契约必须落地到代码**：选定 macrostructure 后，design 必须把构图六要素（标题锚点 / 正文列数 / 分隔手段 / 图片处理 / 入场形态 / 视觉重心）逐项写进代码（`/* composition: */` 标记），review 逐项对账——只写 Token 不写构图 = 层级失焦，审查必挂——见 design「构图契约落地」
 12. **状态契约必须落地到代码**：`interaction-complexity` 非 `static` 时，design 必须按派生表声明页面级状态（`/* states: */`）并实现——零状态 = 只能演示 happy path，把接口关掉就只剩空白，审查必挂；`static` 场景明确豁免，禁止要求静态页堆状态标记——见 design「状态契约落地」
 13. **知识调研是必备相位（Phase B）+ 播报协议**：第 2 轮结束后必须按播报协议发起（含 2-4 站灵感菜单），双通道搜索（视觉参考 + 实现方法论——GitHub/文档/博客在方法论通道合法），与用户逛站**并发**（播报先行、工具后跑，不得声称后台并行）；结论落项目级 `output/research-notes.md`，运行时禁止自写 references/；调研所得在第 3 轮变成具体追问回到用户面前。每个相位转换必须播报——禁止静默工具串，门禁 FAIL 不播报 = 违规（见 §5「运行播报协议」）
-15. **视觉呈现分级 + 首帧检查点**：3D/建模/视频/物理效果类需求必须先出实现方案对比表（含真实感代价）交用户选定，禁止 agent 静默降级（实测教训：CSS 几何拼凑伪 3D = 应付）；复杂视觉任务首版产物截图交用户过目（首帧检查点）再深化——见 design「视觉呈现分级关卡」与 §5 首帧检查点
-14. **视觉验证闭环不可跳过**：design 产出代码后必须走「渲染 → 截图落盘 → AI 读图深检（视审十三问）→ 发现返工 → 复截图对照」循环：**零轮通过 = 违规**；视审结论必须引用具体截图文件名，没有截图文件名的"检查过了"视为未执行；发现与机检 FAIL 同权进返工；上限 3 轮，未达标带截图如实报告用户；最终截图随交付存档——交付即"看得见"。协议见 `references/visual-loop.md` + design Step 6.5
+14. **视觉呈现分级 + 首帧检查点**：3D/建模/视频/物理效果类需求必须先出实现方案对比表（含真实感代价）交用户选定，禁止 agent 静默降级（实测教训：CSS 几何拼凑伪 3D = 应付）；复杂视觉任务首版产物截图交用户过目（首帧检查点）再深化——见 design「视觉呈现分级关卡」与 §5 首帧检查点
+15. **视觉验证闭环不可跳过**：design 产出代码后必须走「渲染 → 截图落盘 → AI 读图深检（视审十三问）→ 发现返工 → 复截图对照」循环：**零轮通过 = 违规**；视审结论必须引用具体截图文件名，没有截图文件名的"检查过了"视为未执行；发现与机检 FAIL 同权进返工；上限 3 轮，未达标带截图如实报告用户；最终截图随交付存档——交付即"看得见"。协议见 `references/visual-loop.md` + design Step 6.5
 
 **调研输出**：Design Brief（需求简报）+ `output/design-system.md`（9-section 结构化设计系统文件）
 
@@ -410,7 +410,8 @@ learn          → Read ${SKILL_DIR}/subskills/learn/SKILL.md
 |------|----------|
 | references/palettes.md | theme 子命令 |
 | references/font-pairings.md | theme 子命令 |
-| references/multi-device-adaptation.md | design Part 11 / review 2.4 / visual-loop Q9（多端适配：转换表+触控差异+移动 bug 陷阱） |\n| references/ux-guidelines.md | design / review 子命令 |
+| references/multi-device-adaptation.md | design Part 11 / review 2.4 / visual-loop Q9（多端适配：转换表+触控差异+移动 bug 陷阱） |
+| references/ux-guidelines.md | design / review 子命令 |
 | references/styles-catalog.md | design 子命令 |
 | references/chart-types.md | design 子命令 |
 | references/design-tokens.md | theme / design 子命令 |
@@ -476,11 +477,12 @@ learn          → Read ${SKILL_DIR}/subskills/learn/SKILL.md
 | rules/html-validate.config.json | structure_lint |
 | templates/sfd-tools/package.json | 换机器时装结构层 |
 | scripts/layout_scan.py | design 交付前 + review §2.15（版面硬伤：字叠/裁切/行高/出界/nowrap 溢出/段高漂移/空视觉，L1-L12） |
-| scripts/gates_all.py | 交付前自检（统一编排入口，合并跑全部检查；--self-audit 先自证工具链、--reference 真跑视觉比对） |
+| scripts/gates_all.py | 交付前自检（十道门禁统一编排入口：读 rules/gates.json 逐道跑并输出 [PASS]/[FAIL]/[UNAVAIL]/[SKIP]/[N/A] 状态行；--deep 给 layout-scan 加渲染层、--reference 真跑视觉比对） |
 | scripts/finish_gate.py | 交付前收工闸（聚合逐轮判定 + 3 轮上限，Claude Code 可挂 hooks.Stop） |
 | scripts/run_evals.py | 评测集回归（evals.json 结构/路由/引用三层对账；CI 与交付前可跑） |
 | templates/pass-data.example.yaml | 契约字段链全字段的实例样本（research→design 的 pass-data 结构参照；audit 校验其字段覆盖） |
 | tests/test_finish_gate.py | 交付前自检 |
+| tests/test_gates_all.py | 交付前自检（门禁编排与状态语义契约测试） |
 | tests/test_run_evals.py | 评测集回归契约测试 |
 | tests/test_layout_scan_rules.py | layout_scan 静态层 L3/L4 豁免契约测试 |
 | rules/slop-table.json | review / critique |
@@ -528,7 +530,7 @@ learn          → Read ${SKILL_DIR}/subskills/learn/SKILL.md
 | 结构化随机 | 用户说"随便"时在同等合理候选中做外部抽签，而非默选保守项 | subskills/research/SKILL.md |
 | 知识调研（Phase B） | research 的必备显式相位：播报先行（含灵感菜单）+ 双通道搜索（视觉参考/实现方法论）+ 与用户逛站并发，结论落项目级 research-notes.md | subskills/research/SKILL.md |
 | 运行播报协议 | 每个相位转换必须播报（五要素），禁止静默工具串；并发 = 播报先行、工具后跑 | 主 SKILL.md §5 |
-| 视觉验证闭环 | 渲染→截图→AI 读图深检（视审十问）→返工→复截图对照循环：零轮通过=违规、结论必须带截图文件名、发现与机检同权、上限 3 轮未达标如实报告 | references/visual-loop.md + design Step 6.5 |
+| 视觉验证闭环 | 渲染→截图→AI 读图深检（视审十三问）→返工→复截图对照循环：零轮通过=违规、结论必须带截图文件名、发现与机检同权、上限 3 轮未达标如实报告 | references/visual-loop.md + design Step 6.5 |
 | 完工闸（finish gate） | 收工判定聚合器：逐轮聚合十道闸的退出码，3 轮上限，FAIL 未清零不许宣称完成（不是第十一道检查，是收工层） | 主 SKILL.md §8 + scripts/finish_gate.py + references/visual-loop.md §7 |
 
 ### 7.2 阶段间传递格式
@@ -639,13 +641,13 @@ output/
 - ✅ **阶段自查轻量化 + 终点审查**：中间阶段（research/design-context/creative/theme）结束做关键项自查，**完整 review 在 design 交付后统一执行一次**（基于 impeccable），形成质量闭环而不挤占执行带宽——见 §5 加载预算制度
 - ✅ **遵循各子命令的完整工作流**：不要省略步骤，每个步骤都有其目的
 - ✅ **输出可运行的代码**：design 子命令输出的代码必须可直接运行
-- ✅ **交付前跑十道门禁**（清单见 `rules/gates.json`，改哪条都要同步这里）：改过本 Skill 的任何文件 → `python ${SKILL_DIR}/scripts/audit_integrity.py`；产出了 UI 代码 → `slop_scan.py <产物路径>`（静态反 AI 味）、`signature_check.py <产物目录>`（签名落地：落点数量与可见性，零落点必失败）、`composition_check.py <产物目录>`（构图契约：六要素齐全 + 与 macrostructure 戳记一致，CSS/HTML 双载体）、`state_check.py <产物目录> --complexity <档位>`（状态契约：声明与 interaction-complexity 派生表一致 + 每个声明的状态有实现证据，static 豁免）、`layout_scan.py <页面.html>`（**版面硬伤闸**：L1-L12 字块重叠>18%/文字裁切/行高<1.25 告警 <1.10 阻断/字号<12 告警 <10 阻断/横向出界/负距叠字/nowrap 溢出/分栏<16em + L11 段高漂移（整屏式布局各屏高度极差>1.25 告警）+ L12 空视觉（图片加载失败阻断/视觉容器空置告警）；静态层零依赖，`--render` 层量真渲染矩形，`--viewports 1280x800,768x1024,390x844` 可扩三档视口）、`token_lint.py <产物>`（Token 与 DESIGN.md 对账）、`render_probe.py <产物.html>`（对比度/横向滚动/焦点/alt，Playwright 离线）、`node ${SKILL_DIR}/scripts/structure_lint.mjs <产物>`（stylelint + html-validate 真解析，需项目本地 `.sfd-tools`：`cp -r ${SKILL_DIR}/templates/sfd-tools <仓库根>/.sfd-tools && cd <仓库根>/.sfd-tools && npm install --ignore-scripts`；没装时退出码 2 并说明，不许当成通过），`render_probe.py --apca` 还会用 colorjs.io 量 APCA 感知对比度（Lc 阈值只认 `rules/policy.json`），有参考图时再跑 `visual_diff.py check <产物.html> --reference 参考图.png`。任一退出码非 0 视为未完成，不得声称已修好；退出码 2 表示根本没扫到东西或参数拼错，同样不算通过。改过门禁脚本本身还要跑 `tests/` 下的契约测试与 `test_audit_gate_red.py`
-- ✅ **收工必须过完工闸（finish gate）**：十道闸逐个跑完后，交付前由 `python ${SKILL_DIR}/scripts/finish_gate.py <产物目录或.html> [--deep]` 聚合出收工判定——**收工权不往自己嘴里放，看退出码**：exit 0 才允许宣称完成；exit 1 继续修复（下一轮 `--round N`）；**最多修 3 轮**，第 3 轮仍有 FAIL（exit 3）必须把剩余问题原样呈报用户决策，禁止无限循环磨洋工也禁止硬说"通过"；gates_all 自身没跑成（exit 2）同样不算通过。**运行时强制接入（Claude Code 可选）**：把脚本注册进 `settings.json` 的 `hooks.Stop`（闸没过阻断回合收工，钩子细节以官方文档为准）；TeleAgent 等无钩子运行时按上述退出码纪律执行——收工前必跑、FAIL 必须播报，不因运行时差异豁免。机检绿 ≠ 视觉达标：完工闸只锁机检面，视觉闭环照走（与 visual-loop §5 的 3 轮上限同构）。检查合并跑时 `gates_all.py --self-audit` 先自证工具链、`--reference <图>` 真跑视觉比对
+- ✅ **交付前跑十道门禁**（清单见 `rules/gates.json`，门禁集合/顺序/optional 一律以它为准——`gates_all.py` 直接读它，不在脚本里另抄清单）：统一入口 `python ${SKILL_DIR}/scripts/gates_all.py <产物目录或.html> [--complexity 档] [--deep] [--reference 参考图.png] [--apca]` 按序跑全部 10 道（audit-integrity / slop-scan / signature-check / composition-check / state-check / token-lint / structure-lint / render-probe / visual-diff / layout-scan），逐道打印状态行：`[PASS]` exit 0；`[FAIL]` exit 1；`[UNAVAIL]` 必跑闸环境前提不满足（如缺 Playwright，exit 2）**不算通过**；`[SKIP]` 只允许 optional=true 的闸（structure-lint 缺 node/.sfd-tools）；`[N/A]` 条件闸不适用（visual-diff 未给 --reference）。单闸也可独立跑：`slop_scan.py <产物路径>` 静态反 AI 味、`signature_check.py <产物目录>` 签名落地（落点数量与可见性，零落点必失败）、`composition_check.py <产物目录>` 构图契约六要素 + macrostructure 戳记（CSS/HTML 双载体）、`state_check.py <产物目录> --complexity <档位>` 状态契约（声明与 interaction-complexity 派生表一致 + 实现证据，static 豁免）、`token_lint.py <产物>` Token 与 DESIGN.md 对账、`layout_scan.py <页面.html>` 版面硬伤 L1-L12（`--render` 量真渲染矩形，`--viewports` 可扩视口）、`render_probe.py <产物.html>` 对比度/横向滚动/焦点/alt、`node ${SKILL_DIR}/scripts/structure_lint.mjs <产物>` stylelint + html-validate（需项目本地 `.sfd-tools`）、`visual_diff.py check <产物.html> --reference 参考图.png`。**前置依赖（缺啥装啥，别默认环境已配好）**：`pip install playwright && playwright install chromium`（render-probe 与视觉闭环截图）；`pip install pillow numpy`（visual-diff）；`node` + 项目本地 `.sfd-tools`（`cp -r ${SKILL_DIR}/templates/sfd-tools <仓库根>/.sfd-tools && cd <仓库根>/.sfd-tools && npm install --ignore-scripts`，structure-lint）。任一 FAIL/UNAVAIL 视为未完成，不得声称已修好；退出码 2（没扫到东西/参数拼错/环境不可用）同样不算通过。改过门禁脚本本身还要跑 `tests/` 下的契约测试与 `test_audit_gate_red.py`
+- ✅ **收工必须过完工闸（finish gate）**：`python ${SKILL_DIR}/scripts/finish_gate.py <产物目录或.html> [--deep] [--reference 图]` 内部调 `gates_all.py` 并解析逐闸状态行——**收工权不往自己嘴里放，看退出码**：exit 0 只给零 FAIL、零 UNAVAIL 的轮次（optional SKIP 与 N/A 会在摘要里点名）；exit 1 继续修复（下一轮 `--round N`）；**最多修 3 轮**，第 3 轮仍有 FAIL/UNAVAIL（exit 3）必须把剩余问题原样呈报用户决策，禁止无限循环磨洋工也禁止硬说"通过"；退出码非 0 却解析不到失败项时 fail closed（同样不许 PASS），gates_all 自身没跑成（exit 2）判定无效不算通过。**运行时强制接入（Claude Code 可选）**：把脚本注册进 `settings.json` 的 `hooks.Stop`（闸没过阻断回合收工，钩子细节以官方文档为准）；TeleAgent 等无钩子运行时按上述退出码纪律执行——收工前必跑、FAIL 必须播报，不因运行时差异豁免。机检绿 ≠ 视觉达标：完工闸只锁机检面，视觉闭环照走（与 visual-loop §5 的 3 轮上限同构）
 - ✅ **语义化 Token**：所有颜色、间距、字体使用语义化命名，并用 `token_lint.py` 证明没有未定义引用与死 Token
 - ✅ **全网搜索结果必须经过解构优化**：不可直接照搬搜索结果，必须经过解构→分析→融合→优化四步流程
 - ✅ **跨领域借鉴**：设计思考不局限于 UI 领域，主动从建筑、时尚、工业设计等领域获取灵感
 - ✅ **去 AI 味**：所有设计输出必须经过反 AI 味检查清单，禁止蓝紫渐变、emoji 图标、均匀间距等 AI 味特征开端
-- ✅ **交付前视觉闭环**：design 产出后必须至少一轮完整视审（渲染→截图→读图→结论带截图文件名）；复用路径的小改动同样不豁免（至少截首屏一张）；无浏览器环境诚实降级为 render_probe 数值探针并播报声明——禁止假装看过。截图存档 `output/screenshots/` 随交付
+- ✅ **交付前视觉闭环**：design 产出后必须至少一轮完整视审（渲染→截图→读图→结论带截图文件名）；复用路径的小改动同样不豁免（至少截首屏一张）；无浏览器环境（缺 Playwright）时渲染层（render_probe / layout_scan --render / 截图）整体不可用——如实播报「渲染层未验证」并给出安装命令（pip install playwright && playwright install chromium），装好后补跑；禁止拿静态检查冒充看过。截图存档 `output/screenshots/` 随交付
 - ✅ **项目设计规范优先 + 固化闭环**：项目根存在 DESIGN.md / PRODUCT.md 时，涉及该项目的任何设计 / 优化 / refine / theme / animate 请求，必须先读 DESIGN.md 并以它为风格基准；用户要求偏离既有规范时，明确确认后再执行（见 §3.6）。**design 交付后必须询问是否固化风格**（写入项目根 DESIGN.md / PRODUCT.md）——用户同意后，该项目的后续任务全部走「项目级复用」路径（research 只做单问题确认）
 
 ### 禁止行为

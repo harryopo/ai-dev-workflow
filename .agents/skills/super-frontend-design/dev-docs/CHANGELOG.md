@@ -2,6 +2,21 @@
 
 > 开发态档案（发布包不含）。格式：动机 → 改动 → 验证。新版在前。
 
+## v2.32.0（2027-01-02）门禁编排收口——十道门禁全量接线 + 收工闸不再吞失败 + 自检补洞
+
+**动机**：2027-01-02 规范审查发现"自证体系失真"三连：① rules/gates.json 登记十道门禁，gates_all.py 却另抄一份九条 GATES 列表——没有 structure_lint，render_probe/visual_diff 的 optional 标志也和清单对不上；audit 只查清单不查编排器，44 项全绿但有一道门禁永远不会被编排执行。② finish_gate.py 只解析 [RUN] 行，[OPT] 行的 exit 码直接丢掉、也不看 gates_all 退出码——合成输出实测 [RUN] 全 0 + [OPT] render_probe exit=1 仍判 PASS；默认跑法只跑 6 道就打印"机检全绿"。③ audit 只查子技能 frontmatter 的 version 字段，9 处正文 v2.29/v2.31 标注漏网（CLAUDE.md §10 硬性）；另外 README/交接文档口径过期，发布 README 的 clone 命令指向已不存在的分支（远端只有 main）。
+
+**改动**：
+- gates_all.py 重写为清单驱动：直接遍历 rules/gates.json（集合、顺序、optional 标志都以它为准），RUNNERS 按 id 逐道接线（清单有而 RUNNERS 没有 → fail closed）；单闸五态输出 [PASS]/[FAIL]/[UNAVAIL]/[SKIP]/[N/A]——exit 2 只在 optional 闸算 SKIP，必跑闸记 UNAVAIL（不算通过）；audit-integrity 成为第 1 道每次必跑（--self-audit 保留为兼容别名）；--deep 只给 layout-scan 加 --render；visual-diff 无参考图记 N/A；摘要行打印逐态计数。
+- finish_gate.py 改解析五态状态行：FAIL 与 UNAVAIL 都进阻塞清单；gates_all 退出码非 0 而解析不到失败项时 fail closed；exit 0 只给零 FAIL 零 UNAVAIL 的轮次，SKIP/N/A 在输出与账本里点名；UNAVAIL 时打印依赖安装命令；--reference 透传。
+- audit_integrity.py：新增 check_gates_wiring（gates_all.RUNNERS 键集合 ↔ gates.json id 集合双向相等）；check_version_fields 增加"指令正文禁写 vX.Y 标注"（SKILL.md + subskills/*/SKILL.md）并清掉 9 处子技能正文标注；check_gate_inventory 豁免编排器/收工层两个非门禁脚本（NON_GATE_SCRIPTS）。
+- 测试：test_finish_gate 重写（新增 UNAVAIL 阻塞、exit 码 fail-closed、optional SKIP/N/A 点名、正文行误读 4 类回归用例）；新增 test_gates_all.py（RUNNERS ↔ 清单对账、classify 语义、resolve_html、optional 契约）；test_audit_gate_red 增 2 个 mutation（gates-all-drops-a-gate、subskill-version-annotation）并删掉过期的 "18 cases" 计数；CI 名单补 test_gates_all、test_layout_scan_rules（8 → 10 套）。
+- 文档：SKILL.md 修 3 处硬伤（表格行内字面量 \n| 把 references/ux-guidelines.md 索引行并进上一行；§3.5 调研铁律编号 13→15→14 倒置；术语表"视审十问"与 visual-loop"视审十三问"冲突）；门禁命令段与收工闸段改写为新编排语义并补前置依赖安装命令（pip install playwright && playwright install chromium；pip install pillow numpy）；原"无浏览器降级为 render_probe 数值探针"措辞自相矛盾（render_probe 本身就要 Playwright），改为如实播报渲染层未验证 + 安装命令。
+- rules/gates.json：comment 写明 gates_all 直接读本文件、optional 与 N/A 语义；各闸 when 措辞对齐。
+- README：版本 2.32.0、SKILL 行数、tests 数、evals 数、CI 套数、checks_passed 46 全部对账；新增"前置依赖"表；修正 metadata.version → frontmatter version:；删掉 --self-audit 示例。
+
+**验证**：audit findings=0 checks_passed=46；run_evals 92 条 PASS；13 套契约测试全 PASS（含新增 test_gates_all；test_visual_diff 与 test_render_probe 在带 Pillow/numpy/playwright 的 Miniconda Python 3.13 下实测通过）；mutation 45 例全检出（含新增 gates-all-drops-a-gate 与 subskill-version-annotation 两例）；gates_all 实测逐道跑完 10 道（旧 dogfood 产物 7 PASS / 2 FAIL / 1 N/A，如实输出；新自我介绍页 9 PASS / 0 FAIL / 1 N/A）。
+
 ## v2.31.1（2026-12-21）调研问卷补「先设计后文案」选项（技能进化补丁回灌）
 
 **动机**：后台 Skill Review 审出 dogfood 8 项发现的唯一遗漏——实战中用户选择"暂不写文案、先设计好"，AI 临场发明的结构化占位方案已被真实项目验证（近红外灯页）但未落入调研问卷。经用户确认接受补丁并回灌开发位（防镜像覆盖）。

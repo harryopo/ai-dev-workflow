@@ -79,7 +79,7 @@ multiSelect: false
 
 **用户确认动效方案后，进入正式动效设计流程。**
 
-### Step 0.4: 重效果预算（硬配额，v2.29 吸收 taste-skill effects.mjs）
+### Step 0.4: 重效果预算（硬配额，吸收自 taste-skill effects.mjs）
 
 方案涉及 WebGL / Shader / 粒子 / 3D 时，先过这份配额表——**效果配给跟着生意六类走（brief 的 `business-kind`），不跟着炫技冲动走**：
 

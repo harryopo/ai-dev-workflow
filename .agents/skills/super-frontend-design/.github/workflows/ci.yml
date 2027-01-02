@@ -26,8 +26,9 @@ jobs:
       - name: contract tests
         run: |
           set -e
-          for t in test_run_evals test_finish_gate test_slop_scan test_composition_check \
-                   test_state_check test_signature_check test_token_lint test_random_draw; do
+          for t in test_run_evals test_finish_gate test_gates_all test_layout_scan_rules \
+                   test_slop_scan test_composition_check test_state_check \
+                   test_signature_check test_token_lint test_random_draw; do
             echo "== $t =="
             python tests/$t.py
           done

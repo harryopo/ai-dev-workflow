@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Negative control for scripts/audit_integrity.py.
 
-Copies the skill to a scratch dir, injects one known defect at a time (18 cases:
-17 injected defects plus one bad-flag rejection), and requires the gate to fail
-with the expected check name. A gate that cannot go
-red is not measuring anything.
+Copies the skill to a scratch dir, injects one known defect at a time (case count =
+len(CASES), printed by the runner; one of them is a bad-flag rejection), and requires
+the gate to fail with the expected check name. A gate that cannot go red is not
+measuring anything.
 """
 
 import os
@@ -244,6 +244,19 @@ CASES = [
          (d / "scripts/state_check.py").read_text(encoding="utf-8")
          .replace('"complex": {', '"complex-x": {'), encoding="utf-8"),
      "phase5-wiring"),
+    ("gates-all-drops-a-gate",
+     lambda d: (d / "scripts/gates_all.py").write_text(
+         (d / "scripts/gates_all.py").read_text(encoding="utf-8")
+         .replace('"structure-lint": _structure_lint', '"structure-lint-x": _structure_lint'),
+         encoding="utf-8"),
+     "gates-wiring"),
+    ("subskill-version-annotation",
+     lambda d: (d / "subskills/design/SKILL.md").write_text(
+         (d / "subskills/design/SKILL.md").read_text(encoding="utf-8")
+         .replace("### 复用阶梯与捷径注释（改现有项目代码时，吸收自 Ponytail）",
+                  "### 复用阶梯与捷径注释（改现有项目代码时，吸收自 Ponytail，v2.32 新增）"),
+         encoding="utf-8"),
+     "version-field"),
 ]
 
 
